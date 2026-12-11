@@ -1,7 +1,11 @@
 ---
+import {
+  Search, LayoutGrid, List, Type, CodeXml, WandSparkles, Coins, ArrowLeftRight,
+  X, ChevronDown, type LucideIcon,
+} from "lucide-react";
 import Layout from "../layouts/Layout.astro";
 import Piezas from "../components/Piezas.astro";
-import { categories, tools } from "../lib/tools";
+import { categories, catalogo, type CategoryId } from "../lib/tools";
 import { androidApps } from "../data/android-apps";
 
 // Apps de escritorio: sus landings se publican desde otros repos (ver astro.config.mjs).
@@ -10,14 +14,14 @@ const apps = [
     slug: "susurro",
     title: "Susurro",
     tipo: "Dictado por voz",
-    desc: "Mantén fn, habla y suelta: el texto aparece pulido en cualquier app, sin salir de tu equipo.",
+    desc: "Mantén presionada la tecla fn mientras hablas. Al soltarla, el texto aparece en la app que estás usando.",
     href: "/susurro/",
   },
   {
     slug: "destello",
     title: "Destello",
     tipo: "Capturas de pantalla",
-    desc: "Captura, anota, copia texto, fija y graba con un atajo; nativa y sin nube.",
+    desc: "Captura la pantalla, añade notas, copia texto o graba con un atajo. Todo se queda en tu Mac.",
     href: "/destello/",
   },
   {
@@ -32,15 +36,13 @@ const apps = [
 // Las capturas del cajón: tres apps de Android, cada una con su primera pantalla.
 const capturas = ["quincena", "canica", "pastillero"].map((slug) => androidApps.find((a) => a.slug === slug)!);
 
-// Seis piezas responden en la mitad de salida; las demás, en la lista.
-const enLaMesa = [
-  ["convertir-mayusculas-minusculas", "Mayúsculas"],
-  ["remover-acentos", "Sin acentos"],
-  ["codigo-morse", "Morse"],
-  ["base64-texto", "Base64"],
-  ["texto-a-binario", "Binario"],
-  ["calculadora-iva", "Con IVA"],
-].map(([slug, nombre]) => ({ ...tools.find((t) => t.slug === slug)!, nombre }));
+const filtros: Record<CategoryId, [string, LucideIcon]> = {
+  texto: ["Texto", Type],
+  codigo: ["Código y datos", CodeXml],
+  generadores: ["Generadores", WandSparkles],
+  mexico: ["México", Coins],
+  conversores: ["Conversores", ArrowLeftRight],
+};
 
 const siteURL = new URL("/", Astro.site).href;
 const jsonLd = JSON.stringify([
@@ -55,7 +57,7 @@ const jsonLd = JSON.stringify([
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: "Herramientas online gratis",
-    itemListElement: tools.map((tool, i) => ({
+    itemListElement: catalogo.map((tool, i) => ({
       "@type": "ListItem",
       position: i + 1,
       name: tool.title,
@@ -72,82 +74,77 @@ const jsonLd = JSON.stringify([
   description="Herramientas online gratis en español: validar CLABE, calculadora de IVA, días hábiles, números a letras, romanos, código morse, JSON, contraseñas y más."
 >
   <main id="main-content" class="inicio" tabindex="-1">
-    <!-- Portada: una sola columna sobre la línea de la cuarta columna. Abajo asoma la mesa. -->
-    <section class="portada contenedor reticula" aria-labelledby="portada-titulo">
-      <div class="portada__columna">
-        <h1 id="portada-titulo" class="entra">Herramientas gratis <br />en español.</h1>
-        <p class="portada__frase entra">
-          {tools.length} piezas para el día a día: CLABE, IVA, JSON, contraseñas, morse y más. Sin cuenta, sin instalar,
-          y lo que escribes no sale de tu navegador.
-        </p>
-        <div class="portada__acciones entra">
-          <a class="boton" href="#herramientas">Ver las {tools.length} piezas</a>
-          <a class="portada__otro" href="#apps">Apps para Mac y Android <span aria-hidden="true">→</span></a>
+    <section class="portada contenedor" aria-labelledby="portada-titulo">
+      <div class="intro">
+        <h1 id="portada-titulo">Herramientas<br />para el <span>día a día.</span></h1>
+        <p>{catalogo.length} herramientas gratis en español, sin registro. <span>Lo que escribes se queda en tu navegador.</span></p>
+        <div class="buscador">
+          <Search size={22} aria-hidden="true" />
+          <label for="buscador" class="sr-only">Buscar herramienta</label>
+          <input type="search" id="buscador" data-buscador placeholder="Buscar herramienta…" autocomplete="off"
+            spellcheck="false" enterkeyhint="go" aria-keyshortcuts="/" aria-controls="herramientas" />
+          <kbd aria-hidden="true">/</kbd>
+          <button type="button" data-limpiar aria-label="Borrar búsqueda"><X size={19} aria-hidden="true" /></button>
         </div>
+      </div>
+
+      <div class="teclado" role="group" aria-label="Filtrar por categoría">
+        {categories.map(({ id, title }) => (
+          <button type="button" data-tecla={id} data-filtro={id} aria-label={title} data-rotulo={filtros[id][0]} aria-pressed="false">
+            <img src={`/img/teclas/${id}.webp`} width="560" height="560" draggable="false" alt="" />
+          </button>
+        ))}
+        <svg viewBox="0 0 560 380" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true">
+          <path d="M39 192h12m-6-6v12M310 335h14m-7-7v14M526 165h10m-5-5v10M235 46h10m-5-5v10" stroke-width="1.6" />
+        </svg>
       </div>
     </section>
 
-    <!-- La mesa de pruebas: a la izquierda lo que escribes, a la derecha lo que la caja hace con ello. -->
-    <section class="mesa" aria-labelledby="mesa-titulo">
-      <div class="mesa__entrada">
-        <label for="muestra" class="mesa__rotulo">Escribe o pega aquí</label>
-        <textarea id="muestra" data-muestra rows="3" maxlength="160" spellcheck="false" autocomplete="off">¡Hola, México!</textarea>
-        <code class="mesa__cuenta" data-vivo="contar-caracteres" aria-hidden="true" />
-      </div>
-
-      <h2 id="mesa-titulo" class="mesa__titulo">
-        <span>Tú escribes,</span>
-        <span>la caja responde.</span>
-      </h2>
-
-      <div class="mesa__salida">
-        <div class="caja-ui" data-ui>
-          <p class="caja-ui__cabeza"><span>Con tu texto</span><span>{enLaMesa.length} de {tools.length}</span></p>
-          <ul role="list">
-            {enLaMesa.map((tool) => (
-              <li>
-                <a href={tool.href} data-cat={tool.category}>
-                  <span class="caja-ui__punto" aria-hidden="true" />
-                  <span class="caja-ui__nombre" data-nombre>{tool.nombre}</span>
-                  <code data-vivo={tool.slug} />
-                </a>
-              </li>
-            ))}
-          </ul>
-          <a class="caja-ui__pie" href="#herramientas">Las otras {tools.length - enLaMesa.length} <span aria-hidden="true">↓</span></a>
+    <section class="contenedor catalogo" id="herramientas" aria-label="Herramientas">
+      <div class="barra">
+        <div class="filtros" role="group" aria-label="Categorías">
+          <button type="button" data-filtro="" aria-pressed="true">
+            <LayoutGrid size={16} aria-hidden="true" />Todas
+          </button>
+          {categories.map(({ id }) => {
+            const [nombre, Icono] = filtros[id];
+            return <button type="button" data-filtro={id} aria-pressed="false">
+              <Icono size={17} aria-hidden="true" />{nombre}
+            </button>;
+          })}
+        </div>
+        <label class="selector">
+          <LayoutGrid size={17} aria-hidden="true" />
+          <select aria-label="Categoría" data-categoria>
+            <option value="">Todas las categorías</option>
+            {categories.map(({ id }) => <option value={id}>{filtros[id][0]}</option>)}
+          </select>
+          <ChevronDown size={17} aria-hidden="true" />
+        </label>
+        <div class="vistas" role="group" aria-label="Vista del catálogo">
+          <button type="button" aria-label="Cuadrícula" title="Cuadrícula" data-vista="cuadricula" aria-pressed="true">
+            <LayoutGrid size={18} aria-hidden="true" />
+          </button>
+          <button type="button" aria-label="Lista con prueba en vivo" title="Lista con prueba en vivo" data-vista="lista" aria-pressed="false">
+            <List size={20} aria-hidden="true" />
+          </button>
         </div>
       </div>
-    </section>
 
-    <!-- La caja de piezas: el riel con el buscador a la izquierda, la lista a la derecha. -->
-    <section id="herramientas" class="caja contenedor reticula" aria-labelledby="caja-titulo">
-      <div class="riel">
-        <div class="riel__in" data-buscador-barra>
-          <h2 id="caja-titulo" class="riel__titulo">Las {tools.length} piezas</h2>
-          <p class="riel__texto">
-            En {categories.length} cajones. Cada una ya trabaja con lo que escribiste arriba.
-          </p>
-          <div class="buscador">
-            <label for="buscador" class="sr-only">Buscar herramienta</label>
-            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="8.5" cy="8.5" r="5.5" /><path d="M13 13l4.5 4.5" /></svg>
-            <input
-              id="buscador"
-              type="search"
-              data-buscador
-              placeholder="CLABE, JSON, IVA…"
-              autocomplete="off"
-              spellcheck="false"
-              enterkeyhint="go"
-            />
-            <span class="buscador__cuenta" data-cuenta aria-live="polite">{tools.length} piezas</span>
-          </div>
+      <p class="sr-only" data-cuenta role="status"></p>
+      <div id="prueba">
+        <div class="mesa" data-mesa hidden>
+          <label for="muestra">Prueba en vivo</label>
+          <code data-vivo="contar-caracteres" />
+          <textarea id="muestra" data-muestra rows="2" maxlength="160" spellcheck="false" autocomplete="off"
+            placeholder="Escribe o pega tu texto">¡Hola, México!</textarea>
         </div>
       </div>
-      <div class="caja__lista">
-        <Piezas level={3} />
-        <p class="caja__vacio" data-sin-resultados hidden>
-          Esa pieza no está en la caja. Prueba con otra palabra.
-        </p>
+
+      <Piezas />
+      <div class="vacio" data-sin-resultados hidden>
+        <p>No hay herramientas que coincidan.</p>
+        <button type="button" data-restablecer>Ver las {catalogo.length} herramientas</button>
       </div>
     </section>
 
@@ -220,405 +217,257 @@ const jsonLd = JSON.stringify([
 </Layout>
 
 <style>
-  /* ---------- Portada: una columna sobre la cuarta línea; lo demás, aire ---------- */
-
   .portada {
-    min-height: clamp(26rem, calc(100svh - 4.75rem - 7.5rem), 46rem);
-  }
-
-  .portada__columna {
-    grid-column: 4 / -1;
-    align-self: center;
-    max-width: 46rem;
-    padding-block: clamp(2.5rem, 8vh, 5rem);
-  }
-
-  .portada h1 {
-    margin: 0;
-    font-size: var(--t-display);
-    font-weight: 600;
-    line-height: 1.02;
-    letter-spacing: -0.035em;
-  }
-
-  .portada__frase {
-    --d: 0.06s;
-    max-width: 36rem;
-    margin: clamp(1.25rem, 2.5vw, 1.75rem) 0 0;
-    font-size: var(--t-destacado);
-    line-height: 1.45;
-  }
-
-  .portada__acciones {
-    --d: 0.12s;
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.75rem 1.75rem;
-    margin-top: clamp(1.5rem, 3vw, 2.25rem);
-  }
-  .portada .entra {
-    --de: 0deg;
-  }
-
-  .boton {
-    display: inline-flex;
-    align-items: center;
-    min-height: 3.25rem;
-    padding: 0 1.375rem;
-    background: var(--tinta);
-    color: var(--crema);
-    font-size: var(--t-texto);
-    font-weight: 600;
-    text-decoration: none;
-    border-radius: var(--radio-sobrio);
-    transition:
-      opacity 0.2s var(--ease-soft),
-      scale 0.2s var(--ease-soft);
-  }
-  @media (hover: hover) {
-    .boton:hover {
-      opacity: 0.86;
-    }
-  }
-  .boton:active {
-    scale: 0.97;
-  }
-
-  .portada__otro {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    min-height: 2.75rem;
-    color: var(--tinta);
-    font-size: var(--t-texto);
-    font-weight: 600;
-    text-decoration: none;
-  }
-  .portada__otro span {
-    transition: translate 0.3s var(--ease-out);
-  }
-  @media (hover: hover) {
-    .portada__otro:hover span {
-      translate: 0.25rem 0;
-    }
-  }
-
-  @media (max-width: 900px) {
-    .portada__columna {
-      grid-column: 1 / -1;
-    }
-  }
-  @media (max-width: 760px) {
-    .portada {
-      min-height: 0;
-    }
-    .portada__columna {
-      padding-block: 3.5rem 4.5rem;
-    }
-  }
-
-  /* ---------- La mesa: mitad de entrada y mitad de salida, sin hueco entre ellas ---------- */
-
-  .mesa {
-    --margen: max(var(--gutter), calc((100vw - var(--max-width)) / 2 + var(--gutter)));
-    --adentro: clamp(1.5rem, 4vw, 4rem);
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: 1fr auto;
-    min-height: clamp(28rem, 68svh, 40rem);
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding-block: clamp(2.5rem, 4vw, 3.875rem) clamp(2.75rem, 4.2vw, 4rem);
   }
-
-  .mesa__entrada {
-    grid-column: 1;
-    grid-row: 1 / 3;
-    display: flex;
-    flex-direction: column;
-    padding: clamp(1.75rem, 4vw, 3.5rem) var(--adentro) 0 var(--margen);
-    background: var(--bloque-oscuro);
-    color: var(--crema-fija);
+  .intro { position: relative; z-index: 1; }
+  h1 {
+    font-size: clamp(3rem, 5.55vw, 4.65rem);
+    font-weight: 735;
+    letter-spacing: -.022em;
+    word-spacing: .02em;
+    line-height: 1.025;
   }
-
-  .mesa__rotulo {
-    color: #c9c4da;
-    font-size: var(--t-chico);
-    transition: color 0.2s var(--ease-soft);
-  }
-  .mesa__entrada:focus-within .mesa__rotulo {
-    color: var(--sol);
-  }
-
-  .mesa textarea {
-    width: 100%;
-    max-width: 34ch;
-    margin: 0.5rem 0 0;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: var(--crema-fija);
-    font-family: var(--font-sans);
-    font-size: var(--t-destacado);
-    font-weight: 500;
-    line-height: 1.4;
-    resize: none;
-    caret-color: var(--sol);
-  }
-  .mesa textarea:focus-visible {
-    outline: none;
-  }
-
-  .mesa__cuenta {
-    margin-top: 0.75rem;
-    color: #c9c4da;
-    font-family: var(--font-code);
-    font-size: var(--t-chico);
-  }
-
-  .mesa__salida {
-    grid-column: 2;
-    grid-row: 1 / 3;
-    padding: clamp(1.75rem, 4vw, 3.5rem) var(--margen) 0 var(--adentro);
-    background: var(--panel);
-  }
-
-  /* El titular cruza el borde: una mitad en cada campo, sobre la misma línea. */
-  .mesa__titulo {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    z-index: 1;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin: 0;
-    padding-bottom: 2rem;
-    font-size: var(--t-titulo);
-    font-weight: 600;
-    line-height: 1.05;
-    letter-spacing: -0.03em;
-  }
-  .mesa__titulo span:first-child {
-    padding-left: var(--margen);
-    color: var(--crema-fija);
-  }
-  .mesa__titulo span:last-child {
-    padding-left: var(--adentro);
-    color: var(--tinta);
-  }
-
-  /* El fragmento de la caja, a tamaño de interfaz: aquí sí van sus líneas finas. */
-  .caja-ui {
-    max-width: 32rem;
-    background: var(--crema);
-    border: 1px solid var(--linea); /* taste-skill-ignore: dentro del fragmento data-ui */
-    border-radius: var(--radio-sobrio);
-    font-size: var(--t-chico);
-  }
-  .caja-ui__cabeza {
-    display: flex;
-    justify-content: space-between;
-    margin: 0;
-    padding: 0.75rem 1rem;
+  h1 span { color: var(--acento); }
+  .intro p {
+    max-width: 26rem;
+    margin-top: 1.3rem;
     color: var(--gris);
-    border-bottom: 1px solid var(--linea); /* taste-skill-ignore: dentro del fragmento data-ui */
+    font-size: clamp(1rem, 1.35vw, 1.16rem);
+    line-height: 1.55;
+    letter-spacing: -.008em;
   }
-  .caja-ui ul {
-    margin: 0;
-    padding: 0.25rem;
-    list-style: none;
-  }
-  .caja-ui li a {
-    display: grid;
-    grid-template-columns: 0.5rem minmax(0, 6.5rem) minmax(0, 1fr);
-    align-items: center;
-    gap: 0.75rem;
-    min-height: 2.75rem;
-    padding: 0 0.75rem;
-    color: var(--tinta);
-    text-decoration: none;
-    border-radius: 0.5rem;
-    transition: background-color 0.15s var(--ease-soft);
-  }
-  @media (hover: hover) {
-    .caja-ui li a:hover {
-      background: var(--crema-honda);
-    }
-  }
-  .caja-ui li a:active {
-    background: var(--crema-honda);
-  }
-  .caja-ui__punto {
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 50%;
-    background: var(--pieza);
-  }
-  .caja-ui__nombre {
-    font-weight: 600;
-  }
-  .caja-ui code {
-    overflow: hidden;
-    font-family: var(--font-code);
-    font-size: var(--t-chico);
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-  @keyframes vivo {
-    from {
-      opacity: 0.2;
-    }
-  }
-  :global(.motion) .caja-ui code:global(.cambia) {
-    animation: vivo 0.5s var(--ease-soft);
-  }
-  .caja-ui__pie {
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-    min-height: 2.75rem;
-    padding: 0 1rem;
-    color: var(--gris);
-    text-decoration: none;
-    border-top: 1px solid var(--linea); /* taste-skill-ignore: dentro del fragmento data-ui */
-  }
-  @media (hover: hover) {
-    .caja-ui__pie:hover {
-      color: var(--tinta);
-    }
-  }
-
-  /* En el teléfono los campos se apilan y el titular se parte en el borde: una mitad abajo del campo oscuro, otra arriba del claro. */
-  @media (max-width: 760px) {
-    .mesa {
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: auto auto auto;
-      min-height: 0;
-    }
-    .mesa__entrada {
-      grid-row: 1;
-      padding: 2rem var(--gutter) 0;
-    }
-    .mesa textarea {
-      font-size: 1.125rem;
-    }
-    /* En el teléfono la cuenta ya sale en la lista; aquí se pegaría al titular. */
-    .mesa__cuenta {
-      display: none;
-    }
-    .mesa__titulo {
-      grid-column: 1;
-      grid-row: 2;
-      grid-template-columns: minmax(0, 1fr);
-      padding: 0;
-    }
-    .mesa__titulo span:first-child,
-    .mesa__titulo span:last-child {
-      padding-inline: var(--gutter);
-    }
-    .mesa__titulo span:first-child {
-      padding-block: 2.5rem 1.5rem;
-      background: var(--bloque-oscuro);
-    }
-    .mesa__titulo span:last-child {
-      padding-top: 1.5rem;
-      background: var(--panel);
-    }
-    .mesa__salida {
-      grid-column: 1;
-      grid-row: 3;
-      padding: 1.5rem var(--gutter) 2.5rem;
-    }
-  }
-
-  /* ---------- La caja: riel con buscador y la lista de dos extremos ---------- */
-
-  .caja,
-  .apps {
-    row-gap: 2rem;
-    padding-top: clamp(5rem, 11vw, 10rem);
-  }
-
-  .riel {
-    grid-column: 1 / 4;
-  }
-  .riel__in {
-    position: sticky;
-    top: 1.5rem;
-  }
-  .riel__titulo {
-    margin: 0;
-    font-size: var(--t-destacado);
-    font-weight: 600;
-    line-height: 1.2;
-    letter-spacing: -0.01em;
-  }
-  .riel__texto {
-    margin: 0.625rem 0 0;
-    font-size: var(--t-texto);
-    line-height: 1.5;
-  }
-
-  .caja__lista {
-    grid-column: 4 / -1;
-    display: grid;
-    gap: 1.5rem;
-  }
-
+  @media (min-width: 901px) { .intro p span { display: block; } }
   .buscador {
-    position: relative;
     display: flex;
     align-items: center;
-    margin-top: 1.5rem;
+    gap: .9rem;
+    width: min(100%, 30rem);
+    min-height: 3.625rem;
+    margin-top: 1.9rem;
+    padding-inline: 1.16rem .94rem;
+    border-radius: .95rem;
+    border: 1px solid var(--linea);
+    color: var(--gris);
+    background: var(--panel);
+    box-shadow: 0 5px 14px rgb(17 31 68 / 5%), 0 1px 3px rgb(17 31 68 / 5%);
+    transition: border-color .2s, box-shadow .2s;
   }
-  .buscador svg {
-    position: absolute;
-    left: 0.875rem;
-    width: 1.125rem;
-    height: 1.125rem;
-    fill: none;
-    stroke: var(--gris);
-    stroke-width: 2;
-    stroke-linecap: round;
-    pointer-events: none;
+  .buscador:focus-within {
+    border-color: var(--acento);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--acento) 12%, transparent);
   }
   .buscador input {
+    flex: 1;
+    min-width: 0;
+    height: 3.5rem;
+    font-size: 1.025rem;
+    letter-spacing: -.01em;
+    color: var(--tinta);
+    outline: none;
+  }
+  .buscador input::-webkit-search-cancel-button { display: none; }
+  .buscador input::placeholder { color: var(--gris); opacity: .87; }
+  kbd {
+    display: grid;
+    place-items: center;
+    width: 1.7rem;
+    height: 1.8rem;
+    border-radius: .38rem;
+    border: 1px solid var(--linea);
+    background: var(--crema);
+    font: .88rem var(--font-code);
+    box-shadow: 0 1px 0 var(--linea);
+  }
+  button { cursor: pointer; }
+  .buscador button { padding: .65rem; margin-right: -.45rem; }
+  input:placeholder-shown ~ button, input:not(:placeholder-shown) ~ kbd { display: none; }
+  @media (pointer: coarse) { kbd { display: none; } }
+
+  /* Las cinco teclas también funcionan como selectores de categoría. */
+  .teclado {
+    position: relative;
+    aspect-ratio: 560 / 380;
+    margin: -4% -2% -4% 1%;
+    isolation: isolate;
+  }
+  .teclado::before {
+    content: "";
+    position: absolute;
+    inset: -6% -5%;
+    z-index: -1;
+    background: radial-gradient(var(--linea-fuerte) .9px, transparent 1.1px) center / 18px 18px;
+    mask-image: radial-gradient(ellipse, #000 20%, transparent 72%);
+    opacity: .53;
+  }
+  .teclado svg { position: absolute; inset: 0; width: 100%; color: var(--linea-fuerte); pointer-events: none; }
+  .teclado button {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: var(--ancho);
+    translate: -50% -50%;
+    border-radius: 30%;
+    transition: transform .38s var(--ease-spring);
+  }
+  .teclado img {
     width: 100%;
-    min-height: 3rem;
-    padding: 0.35rem 5.5rem 0.35rem 2.6rem;
-    border: 1px solid var(--linea-fuerte);
-    border-radius: var(--radio-sobrio);
+    filter: drop-shadow(0 4px 3px rgb(21 28 50 / 10%)) drop-shadow(0 17px 10px rgb(21 28 50 / 14%));
+    pointer-events: none;
+    user-select: none;
+  }
+  [data-tecla="texto"] { --x: 21%; --y: 30%; --ancho: 32%; }
+  [data-tecla="codigo"] { --x: 50%; --y: 49%; --ancho: 43%; z-index: 1; }
+  [data-tecla="mexico"] { --x: 79%; --y: 24%; --ancho: 27%; }
+  [data-tecla="generadores"] { --x: 79%; --y: 70%; --ancho: 32%; }
+  [data-tecla="conversores"] { --x: 24%; --y: 76%; --ancho: 25%; }
+  .teclado button::after {
+    content: attr(data-rotulo);
+    position: absolute;
+    left: 50%;
+    bottom: 1%;
+    translate: -50% 0;
+    padding: .35rem .7rem;
+    border-radius: .55rem;
+    white-space: nowrap;
+    color: var(--crema);
+    background: var(--tinta);
+    font-size: .85rem;
+    font-weight: 600;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .16s;
+  }
+  .teclado button:focus-visible::after { opacity: 1; }
+  @media (hover: hover) {
+    .teclado button:hover::after { opacity: 1; transition-delay: .18s; }
+    .teclado button:hover { transform: translateY(-6%) rotate(3deg); }
+  }
+  .teclado button:active { transform: translateY(4%) scale(.94); transition-duration: .1s; }
+  .teclado button[aria-pressed=true] img { filter: drop-shadow(0 5px 9px rgb(43 88 245 / 36%)); }
+
+  .catalogo, #prueba, .apps { scroll-margin-top: 1.25rem; }
+  .barra, .filtros, .vistas, .barra button {
+    display: flex;
+    align-items: center;
+  }
+  .barra { justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+  .filtros { gap: .5rem; flex-wrap: wrap; }
+  .barra button {
+    justify-content: center;
+    gap: .5rem;
+    font-size: .9rem;
+    font-weight: 575;
+    letter-spacing: -.01em;
+    white-space: nowrap;
+    transition: color .2s, background-color .2s, border-color .2s, scale .2s;
+  }
+  .filtros button {
+    padding: 0 .98rem;
+    min-height: 2.5rem;
+    border-radius: 3rem;
+    border: 1px solid var(--linea);
+    background: var(--panel);
+  }
+  .barra button:hover { background: var(--crema-honda); }
+  .barra button:active { scale: .96; }
+  .filtros button[aria-pressed=true] {
+    background: var(--tinta);
+    color: var(--crema);
+    border-color: var(--tinta);
+  }
+  .vistas {
+    background: var(--crema-honda);
+    color: var(--gris);
+    padding: .22rem;
+    border-radius: .75rem;
+    flex-shrink: 0;
+  }
+  .vistas button { width: 2.3rem; height: 2.1rem; border-radius: .53rem; }
+  .vistas button:hover { color: var(--tinta); }
+  .vistas button[aria-pressed=true] {
     background: var(--panel);
     color: var(--tinta);
-    font: inherit;
-    font-size: var(--t-texto);
+    box-shadow: 0 1px 4px rgb(21 35 63 / 14%);
   }
-  .buscador input::placeholder {
-    color: var(--gris);
+  .vacio { text-align: center; padding: 4rem 0; }
+  .vacio button { color: var(--acento); font-weight: 650; padding: .75rem; }
+  .mesa:not([hidden]) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: .75rem;
+    margin-bottom: 1.25rem;
+    padding: 1.25rem;
+    border-radius: 1rem;
+    background: var(--crema-honda);
   }
-  .buscador input:focus-visible {
-    outline: 2px solid var(--acento);
-    outline-offset: 2px;
-    border-radius: var(--radio-sobrio);
-  }
-  .buscador__cuenta {
-    position: absolute;
-    right: 0.875rem;
-    color: var(--gris);
-    font-size: var(--t-chico);
-    font-variant-numeric: tabular-nums;
-    pointer-events: none;
-  }
-
-  .caja__vacio {
-    margin: 0;
-    padding-inline: 0.75rem;
-    font-size: var(--t-destacado);
-    line-height: 1.35;
+  .mesa label { font-weight: 700; }
+  .mesa code { color: var(--gris); font: .8rem var(--font-code); }
+  .mesa textarea {
+    grid-column: 1 / -1;
+    padding: .85rem 1rem;
+    background: var(--panel);
+    border-radius: .75rem;
+    resize: vertical;
   }
 
-  /* ---------- Apps: libro mayor y su vista ---------- */
+  @media (max-width: 1000px) {
+    .portada { grid-template-columns: 53% 47%; }
+    .intro p { max-width: 95%; }
+    .filtros { gap: .35rem; }
+    .filtros button { padding: 0 .7rem; font-size: .84rem; }
+  }
+  .selector { display: none; }
+  @media (max-width: 900px) {
+    .filtros { display: none; }
+    .selector {
+      position: relative;
+      display: flex;
+      align-items: center;
+      min-width: 0;
+      font-size: .9rem;
+      font-weight: 600;
+    }
+    .selector select {
+      appearance: none;
+      border-radius: .75rem;
+      border: 1px solid var(--linea);
+      background: var(--panel);
+      min-height: 2.75rem;
+      width: 100%;
+      padding-inline: 2.5rem 2rem;
+      text-overflow: ellipsis;
+    }
+    .selector :global(svg) { position: absolute; pointer-events: none; }
+    .selector :global(svg:first-child) { left: .8rem; }
+    .selector :global(svg:last-child) { right: .7rem; }
+    .barra { gap: .75rem; }
+  }
+  @media (max-width: 740px) {
+    .portada { grid-template-columns: minmax(0, 1fr); padding-block: 2rem 1.5rem; }
+    h1 { font-size: clamp(2.3rem, 11.7vw, 3.5rem); }
+    .intro { display: contents; }
+    .intro p { margin-top: .875rem; max-width: 26rem; }
+    .teclado { width: min(85%, 19rem); margin: .6rem auto 1rem; }
+    .buscador { grid-row: 4; margin: 0; width: 100%; min-height: 3.25rem; }
+    .buscador input { height: 3.125rem; }
+    .barra { margin-bottom: 1rem; }
+    .vistas button { width: 2.5rem; height: 2.35rem; }
+    .mesa code { grid-column: 1 / -1; }
+  }
 
   .apps {
+    padding-top: clamp(4rem, 7vw, 7rem);
+    row-gap: 2rem;
     align-items: start;
   }
+  .riel { grid-column: 1 / 4; }
+  .riel__titulo { font-size: 2rem; font-weight: 740; line-height: 1.05; letter-spacing: -.03em; }
+  .riel__texto { margin-top: .85rem; color: var(--gris); }
 
   .libro {
     grid-column: 4 / 9;
@@ -688,7 +537,7 @@ const jsonLd = JSON.stringify([
   }
   .vista__marco {
     position: relative;
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 5 / 4;
     overflow: hidden;
     background: var(--crema-honda);
     border-radius: var(--radio-sobrio);
@@ -765,14 +614,10 @@ const jsonLd = JSON.stringify([
 
   @media (max-width: 1000px) {
     .riel,
-    .caja__lista,
     .libro {
       grid-column: 1 / -1;
     }
-    .riel__in {
-      position: static;
-      max-width: 34rem;
-    }
+
     /* La vista va después del libro: el texto que cierra la sección es su descripción. */
     .vista {
       grid-column: 1 / -1;

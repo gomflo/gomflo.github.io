@@ -8,6 +8,13 @@
 /* ---------- Fuentes (propias, en public/fonts) ---------- */
 
 @font-face {
+  font-family: "DM Sans";
+  src: url("/fonts/dm-sans-100_1000-normal.woff2") format("woff2");
+  font-weight: 100 1000;
+  font-display: swap;
+}
+
+@font-face {
   font-family: "Bricolage Grotesque";
   src: url("/fonts/bricolage-grotesque-200_800-normal.woff2") format("woff2");
   font-weight: 200 800;
@@ -32,23 +39,20 @@
   font-display: swap;
 }
 
-/*
- * Identidad "Bloques": el sitio es una caja de piezas. Cada herramienta es un
- * bloque de color (el color dice la categoría) que ya trabaja en miniatura.
- * Tokens de marca primero; los semánticos (shadcn) apuntan a ellos. Ver DESIGN.md.
- */
 :root {
-  /* Mesa y tinta */
-  --crema: #fbf2e1;
-  --crema-honda: #f2e7d0;
+  /* Superficies del catálogo */
+  --sombra: 0 2px 4px rgb(21 35 63 / 4%), 0 1px 1px rgb(21 35 63 / 2%);
+  --marca: #3054f4;
+  --crema: #f8f9fb;
+  --crema-honda: #edf0f5;
   --panel: #ffffff;
-  --tinta: #1c1a2e;
-  --tinta-fija: #1c1a2e;
-  --crema-fija: #fbf2e1;
-  --gris: #5d596f;
-  --linea: #e4d8be;
-  --linea-fuerte: #8f8a9c;
-  --bloque-oscuro: #1c1a2e;
+  --tinta: #14161d;
+  --tinta-fija: #14161d;
+  --crema-fija: #f8f9fb;
+  --gris: #59616e;
+  --linea: #e1e4ea;
+  --linea-fuerte: #858b97;
+  --bloque-oscuro: #14161d;
 
   /* Piezas: un color por categoría */
   --lila: #b8a6ff;
@@ -60,7 +64,7 @@
   --pieza: var(--sol);
 
   /* Acento para texto, foco y controles (las piezas son fondos, no texto) */
-  --acento: #4a2fd0;
+  --acento: #2e52ec;
   --peligro: #b92a14;
 
   /* Movimiento */
@@ -70,8 +74,8 @@
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   /* Tipografía */
-  --font-sans: "Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: var(--font-sans);
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Bricolage Grotesque", var(--font-sans);
   --font-code: "DM Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   --t-xl: clamp(2.5rem, 1.6rem + 4vw, 5rem);
@@ -91,11 +95,11 @@
   --radio-sobrio: 0.75rem;
 
   /* Retícula */
-  --max-width: 82rem;
-  --gutter: clamp(1rem, 0.5rem + 2vw, 2rem);
+  --max-width: 80rem;
+  --gutter: clamp(1.25rem, 4.7vw, 3rem);
   --hueco: clamp(0.5rem, 0.35rem + 0.6vw, 0.875rem);
   --radius: 0.75rem;
-  --radio-pieza: clamp(1.125rem, 0.9rem + 0.8vw, 1.625rem);
+  --radio-pieza: 1.125rem;
 
   /* Capas */
   --z-header: 50;
@@ -152,15 +156,15 @@
 /* De noche la mesa se apaga y las piezas conservan su color. */
 .dark {
   color-scheme: dark;
-  --crema: #131120;
-  --crema-honda: #25223b;
-  --panel: #1c1930;
-  --tinta: #f8f0dd;
-  --gris: #aca7c0;
-  --linea: #322f4b;
-  --linea-fuerte: #77728f;
-  --bloque-oscuro: #25223b;
-  --acento: #b8a6ff;
+  --crema: #111318;
+  --crema-honda: #262a34;
+  --panel: #1c1f27;
+  --tinta: #f6f7fa;
+  --gris: #adb4c2;
+  --linea: #343946;
+  --linea-fuerte: #777f91;
+  --bloque-oscuro: #262a34;
+  --acento: #94afff;
   --peligro: #ff9a85;
 
   --color-success: #4ade80;
@@ -169,15 +173,15 @@
   --diff-add-bg: oklch(0.32 0.08 145 / 0.45);
   --diff-remove: oklch(0.72 0.17 25);
   --diff-remove-bg: oklch(0.32 0.09 25 / 0.45);
-  --destructive-foreground: #131120;
+  --destructive-foreground: #111318;
 }
 
 /* El color dice la categoría: en la lista, en la cabeza de la herramienta y entre páginas. */
-[data-cat="texto"] { --pieza: var(--menta); }
-[data-cat="codigo"] { --pieza: var(--coral); }
-[data-cat="generadores"] { --pieza: var(--lila); }
-[data-cat="mexico"] { --pieza: var(--sol); }
-[data-cat="conversores"] { --pieza: var(--cielo); }
+[data-cat="texto"] { --pieza: #eae3ff; --icono: #7540da; }
+[data-cat="codigo"] { --pieza: #e0ebff; --icono: #2558ed; }
+[data-cat="generadores"] { --pieza: #ffe8d6; --icono: #d95813; }
+[data-cat="mexico"] { --pieza: #d4f5e7; --icono: #008660; }
+[data-cat="conversores"] { --pieza: #ffe1eb; --icono: #cb306b; }
 
 @theme inline {
   --radius-xs: 0.375rem;
@@ -524,32 +528,6 @@ li:nth-child(even) > a.pieza { --giro: 1.2deg; }
 }
 
 /* ---------- Enlaces ---------- */
-
-/* Navegación: ficha que se llena al apuntarla; la página actual la conserva. */
-.ficha {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  padding: 0 0.9rem;
-  color: inherit;
-  font-weight: 700;
-  text-decoration: none;
-  border-radius: 0.875rem;
-  transition:
-    background-color 0.2s var(--ease-soft),
-    color 0.2s var(--ease-soft);
-}
-@media (hover: hover) {
-  .ficha:hover {
-    background: var(--ficha, var(--tinta));
-    color: var(--sobre-ficha, var(--crema));
-  }
-}
-.ficha:active,
-.ficha[aria-current] {
-  background: var(--ficha, var(--tinta));
-  color: var(--sobre-ficha, var(--crema));
-}
 
 /* En texto: subrayado grueso que sube a resaltador. */
 .enlace {

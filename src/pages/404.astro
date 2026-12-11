@@ -8,16 +8,16 @@ import Piezas from "../components/Piezas.astro";
     <section class="perdida__arriba" aria-labelledby="perdida-titulo">
       <div class="pieza perdida__titulo entra" data-cabeza>
         <p class="etiqueta">error 404</p>
-        <h1 id="perdida-titulo" class="titular">Esta pieza <span>no está en la caja.</span></h1>
+        <h1 id="perdida-titulo" class="titular">Esta página <span>no existe.</span></h1>
       </div>
       <div class="perdida__nota entra">
-        <p>La dirección no existe o cambió de lugar. Lo que sí hay está aquí abajo, y ya está funcionando.</p>
+        <p>Quizá cambió de dirección. Puedes volver al inicio o elegir una herramienta aquí abajo.</p>
         <a class="perdida__boton" href="/" data-destino="Inicio">Ir al inicio</a>
       </div>
     </section>
 
     <section class="perdida__lista" aria-label="Todas las herramientas">
-      <Piezas level={2} />
+      <Piezas />
     </section>
   </main>
 </Layout>

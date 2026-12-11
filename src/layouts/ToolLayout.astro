@@ -94,25 +94,25 @@ const jsonLd = JSON.stringify(structuredData).replace(/</g, "\\u003c");
 
 <Layout title={metaTitle} description={description} image={image} imageAlt={heading} section="herramientas">
   <main id="main-content" class="herramienta contenedor" data-cat={tool.category} tabindex="-1">
-    <!-- La cabeza: la pieza abierta, del color de su categoría. Baja, para que la herramienta quede a la vista. -->
-    <header class="pieza cabeza" data-cabeza>
-      <div class="cabeza__barra">
-        <a href="/#herramientas" class="volver" data-destino="Herramientas">
-          <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-            <path d="M10 3L5 8l5 5" />
-          </svg>
-          Todas las herramientas
-        </a>
-        <span class="etiqueta cabeza__cat">{category.title}</span>
+    <header class="cabeza" data-cabeza>
+      <div class="cabeza__texto">
+        <div class="cabeza__barra">
+          <a href="/#herramientas" class="volver" data-destino="Herramientas">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M7 3L2 8l5 5M2 8h12" />
+            </svg>
+            Todas las herramientas
+          </a>
+          <span class="cabeza__cat">
+            <span class="cabeza__dibujo" data-motif-stage><Motif slug={slug} /></span>
+            {category.title}
+          </span>
+        </div>
+        <h1 class:list={["cabeza__titulo", { "cabeza__titulo--largo": tituloLargo }]}>{heading}</h1>
+        <p class="cabeza__entrada">{lead}</p>
       </div>
-      <div class="cabeza__in">
-        <div class="cabeza__texto">
-          <h1 class:list={["cabeza__titulo titular", { "cabeza__titulo--largo": tituloLargo }]}>{heading}</h1>
-          <p class="cabeza__entrada">{lead}</p>
-        </div>
-        <div class="cabeza__dibujo" data-motif-stage>
-          <Motif slug={slug} />
-        </div>
+      <div class="tecla">
+        <img src={`/img/teclas/${tool.category}.webp`} width="560" height="560" alt="" />
       </div>
     </header>
 
@@ -128,7 +128,7 @@ const jsonLd = JSON.stringify(structuredData).replace(/</g, "\\u003c");
 
         {faq.length > 0 && (
           <section class="faq" aria-labelledby="faq-heading">
-            <h2 id="faq-heading" class="seccion-titulo titular">Preguntas frecuentes</h2>
+            <h2 id="faq-heading" class="seccion-titulo">Preguntas frecuentes</h2>
             <div class="faq-list">
               {faq.map(({ q, a, fuentes }) => (
                 <details class="faq-item">
@@ -158,18 +158,18 @@ const jsonLd = JSON.stringify(structuredData).replace(/</g, "\\u003c");
       </div>
 
       <nav class="cuerpo__mas" aria-labelledby="more-heading">
-        <h2 id="more-heading" class="seccion-titulo titular">{relacionadas.length ? "Te puede servir" : `Más de ${category.title.charAt(0).toLowerCase() + category.title.slice(1)}`}</h2>
+        <h2 id="more-heading" class="seccion-titulo">{relacionadas.length ? "Te puede servir" : `Más de ${category.title.charAt(0).toLowerCase() + category.title.slice(1)}`}</h2>
         <ul class="mas-lista" role="list">
           {related.map((t) => (
             <li>
-              <a href={t.href} class="pieza pieza--chica motif-trigger" data-cat={t.category}>
+              <a href={t.href} class="relacionada motif-trigger" data-cat={t.category}>
                 <Motif slug={t.slug} class="pieza__dibujo" />
-                <span class="pieza__nombre">{t.title}</span>
+                <span data-nombre>{t.title}</span>
               </a>
             </li>
           ))}
         </ul>
-        <a href="/#herramientas" class="enlace mas-todas" data-destino="Herramientas">Ver todas las herramientas</a>
+        <a href="/#herramientas" class="mas-todas" data-destino="Herramientas">Ver todas las herramientas</a>
       </nav>
     </div>
 
@@ -180,138 +180,89 @@ const jsonLd = JSON.stringify(structuredData).replace(/</g, "\\u003c");
 
 <style>
   .cabeza {
-    gap: clamp(0.75rem, 2vw, 1.5rem);
-    padding: clamp(1rem, 0.8rem + 1.2vw, 1.75rem) clamp(1.125rem, 0.8rem + 2vw, 2.5rem) clamp(1.25rem, 1rem + 1.6vw, 2.25rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 23%;
+    align-items: center;
+    gap: 1rem;
+    padding-block: clamp(1rem, 2vw, 1.6rem) clamp(1.5rem, 3vw, 2rem);
   }
-
-  .cabeza__barra {
+  .cabeza__barra, .cabeza__cat, .volver {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
+    gap: .5rem;
+    font-size: .925rem;
+    font-weight: 580;
+    color: var(--gris);
   }
-
-  .volver {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    min-height: 44px;
-    margin-left: -0.75rem;
-    padding: 0 0.9rem 0 0.6rem;
-    color: inherit;
-    font-size: var(--t-s);
-    font-weight: 700;
-    text-decoration: none;
-    border-radius: 0.875rem;
-    transition:
-      background-color 0.2s var(--ease-soft),
-      color 0.2s var(--ease-soft);
+  .cabeza__cat::before {
+    content: "/";
+    margin-inline: .5rem;
+    color: var(--linea-fuerte);
   }
+  .cabeza__dibujo {
+    color: var(--icono);
+    background: var(--pieza);
+    width: 1.8rem;
+    border-radius: .5rem;
+    padding: .1rem;
+  }
+  .volver { min-height: 2.75rem; }
   .volver svg {
-    width: 1rem;
-    height: 1rem;
     fill: none;
     stroke: currentColor;
-    stroke-width: 2.5;
+    stroke-width: 1.8;
     stroke-linecap: round;
     stroke-linejoin: round;
-    transition: translate 0.3s var(--ease-out);
+    transition: translate .3s var(--ease-out);
   }
-  @media (hover: hover) {
-    .volver:hover {
-      background: var(--tinta-fija);
-      color: var(--pieza);
-    }
-    .volver:hover svg {
-      translate: -3px 0;
-    }
-  }
-  .volver:active {
-    background: var(--tinta-fija);
-    color: var(--pieza);
-  }
-  .volver:focus-visible {
-    outline-color: var(--tinta-fija);
-  }
-
-  .cabeza__in {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-    gap: clamp(1rem, 3vw, 2.5rem);
-  }
-
+  .volver:hover, .mas-todas:hover { color: var(--acento); }
+  .volver:hover svg { translate: -3px 0; }
   .cabeza__titulo {
-    margin: 0;
-    font-size: var(--t-xl);
+    margin-top: .8rem;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 740;
+    letter-spacing: -.027em;
+    line-height: 1.06;
+    overflow-wrap: anywhere;
   }
-  .cabeza__titulo--largo {
-    max-width: 22ch;
-    font-size: clamp(1.75rem, 1.2rem + 2.4vw, 3.25rem);
-    line-height: 1.02;
-  }
-
+  .cabeza__titulo--largo { font-size: clamp(1.8rem, 3.4vw, 2.85rem); }
   .cabeza__entrada {
-    margin: 0.75rem 0 0;
-    max-width: 56ch;
-    font-size: var(--t-m);
-    font-weight: 500;
-    line-height: 1.3;
+    margin-top: .85rem;
+    max-width: 62ch;
+    font-size: clamp(1rem, 1.4vw, 1.125rem);
+    line-height: 1.5;
+    color: var(--gris);
   }
-
-  /* El dibujo va en su propia ficha oscura, como la ventanita de la pieza. */
-  .cabeza__dibujo {
-    --acento-dibujo: var(--pieza);
-    flex: none;
-    width: clamp(4.5rem, 9vw, 7.5rem);
-    padding: clamp(0.6rem, 1.2vw, 1rem);
-    background: var(--tinta-fija);
-    color: var(--crema-fija);
-    border-radius: calc(var(--radio-pieza) * 0.8);
-    rotate: 4deg;
-    transition: rotate 0.5s var(--ease-spring);
+  .tecla {
+    position: relative;
+    display: grid;
+    place-items: center;
   }
-  @media (hover: hover) {
-    .cabeza__dibujo:hover {
-      rotate: -3deg;
-    }
+  .tecla::before {
+    content: "";
+    position: absolute;
+    inset: -12% 0;
+    background: radial-gradient(var(--linea-fuerte) .85px, transparent 1px) center / 16px 16px;
+    mask-image: radial-gradient(ellipse, #000 20%, transparent 72%);
+    opacity: .6;
   }
-
-  .cabeza__dibujo :global(.motif) {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 1;
-    stroke-width: 4;
+  .tecla img {
+    width: min(65%, 10.25rem);
+    filter: drop-shadow(0 10px 8px rgb(21 28 50 / 16%));
   }
-
-  @media (max-width: 560px) {
-    /* En el teléfono manda la herramienta: la cabeza se compacta. */
-    .cabeza__cat {
-      display: none;
-    }
-    .cabeza__in {
-      align-items: start;
-      gap: 0.75rem;
-    }
-    .cabeza__dibujo {
-      width: 3.25rem;
-      padding: 0.45rem;
-      border-radius: 0.75rem;
-    }
-    .cabeza__entrada {
-      margin-top: 0.5rem;
-      font-size: var(--t-body);
-    }
+  @media (max-width: 670px) {
+    .cabeza { display: block; }
+    .cabeza__cat, .tecla { display: none; }
+    .cabeza__titulo { margin-top: .4rem; }
   }
 
   /* ---------- Cuerpo: herramienta a la izquierda, relacionadas pegadas a la derecha ---------- */
 
   .cuerpo {
     align-items: start;
-    column-gap: var(--hueco);
+    column-gap: 1.25rem;
     row-gap: clamp(3rem, 7vw, 5rem);
-    padding-top: var(--hueco);
+
   }
 
   .cuerpo__principal {
@@ -324,23 +275,28 @@ const jsonLd = JSON.stringify(structuredData).replace(/</g, "\\u003c");
     position: sticky;
     top: 1rem;
     padding: clamp(0.875rem, 0.7rem + 0.7vw, 1.25rem);
-    border: 2px solid var(--tinta);
+    background: var(--panel);
+    border: 1px solid var(--linea);
+    box-shadow: var(--sombra);
     border-radius: var(--radio-pieza);
   }
 
-  /* El panel donde se trabaja: blanco, plano y con el contorno de la tinta. */
   .tool-body {
     padding: clamp(1rem, 2.5vw, 2rem);
     background: var(--panel);
-    border: 2px solid var(--tinta);
+    border: 1px solid var(--linea);
+    box-shadow: var(--sombra);
     border-radius: var(--radio-pieza);
   }
 
   .seccion-titulo {
     margin: 0 0 0.9rem;
     font-size: clamp(1.375rem, 1.15rem + 0.9vw, 1.875rem);
-    line-height: 1;
+    line-height: 1.15;
+    font-weight: 720;
+    letter-spacing: -.025em;
   }
+  .cuerpo__mas .seccion-titulo { font-size: 1.2rem; }
 
   .faq {
     margin-top: clamp(3rem, 7vw, 5rem);
@@ -354,20 +310,33 @@ const jsonLd = JSON.stringify(structuredData).replace(/</g, "\\u003c");
     list-style: none;
   }
 
-  .mas-lista :global(.pieza__nombre) {
-    margin: 0;
-    padding: 0;
-    font-size: 1rem;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    line-height: 1.1;
+  .relacionada {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    padding: .3rem;
+    margin-inline: -.3rem;
+    border-radius: .75rem;
+    font-size: .935rem;
+    font-weight: 570;
+    line-height: 1.25;
+    transition: background-color .2s;
+  }
+  .relacionada:hover { background: var(--crema-honda); }
+  .relacionada :global(.pieza__dibujo) {
+    width: 2.125rem;
+    padding: .2rem;
+    background: var(--pieza);
+    color: var(--icono);
+    border-radius: .65rem;
   }
 
   .mas-todas {
     display: inline-block;
-    padding-block: 0.3rem;
+    padding-block: .45rem;
+    color: var(--acento);
     font-size: var(--t-s);
-    font-weight: 700;
+    font-weight: 600;
   }
 
   @media (max-width: 1000px) {
@@ -391,7 +360,8 @@ const jsonLd = JSON.stringify(structuredData).replace(/</g, "\\u003c");
   }
 
   .faq-item {
-    background: var(--crema-honda);
+    background: var(--panel);
+    border: 1px solid var(--linea);
     border-radius: 1rem;
     transition: background-color 0.25s var(--ease-soft);
   }
@@ -408,8 +378,8 @@ const jsonLd = JSON.stringify(structuredData).replace(/</g, "\\u003c");
     gap: 1rem;
     min-height: 3.75rem;
     padding: 0.875rem 1rem 0.875rem 1.25rem;
-    font-size: 1.125rem;
-    font-weight: 700;
+    font-size: 1rem;
+    font-weight: 600;
     line-height: 1.25;
     cursor: pointer;
     list-style: none;
@@ -431,9 +401,9 @@ const jsonLd = JSON.stringify(structuredData).replace(/</g, "\\u003c");
     height: 2rem;
     padding: 0.4rem;
     border-radius: 50%;
-    background: var(--tinta);
+    background: var(--crema-honda);
     fill: none;
-    stroke: var(--crema);
+    stroke: var(--tinta);
     stroke-width: 2.5;
     stroke-linecap: round;
     transition:
@@ -470,7 +440,7 @@ const jsonLd = JSON.stringify(structuredData).replace(/</g, "\\u003c");
 
   /* Sobre la pieza abierta la raya del enlace va en la tinta fija, como el texto. */
   .faq-fuente .enlace {
-    font-weight: 700;
+    font-weight: 600;
     background-image: linear-gradient(var(--tinta-fija) 0 0);
   }
   @media (hover: hover) {

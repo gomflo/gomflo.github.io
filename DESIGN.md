@@ -1,7 +1,37 @@
-# DESIGN.md
+# Diseño de gomflo.dev
 
-Plan de diseño de gomflo.dev, escrito con el flujo de `/awwwards` (brief, concepto, sistema).
-Si algo del sitio contradice este documento, gana el documento o se corrige el documento.
+## Teclas
+
+El inicio da acceso directo a las herramientas. Cada tecla de la ilustración es un botón que
+filtra el catálogo por categoría. La búsqueda combina palabras y categorías, acepta texto sin
+acentos y se activa con `/`. En pantallas pequeñas, un selector nativo sustituye la fila de filtros.
+
+- La cuadrícula muestra el nombre, el icono y la descripción. La vista de lista añade el campo
+  de prueba y una muestra por herramienta. El enlace `/#prueba` abre esa vista.
+- El buscador y el texto de prueba se procesan en el navegador. Al volver con Atrás se recuperan
+  de la memoria de la página. Ninguno de los dos se guarda en la URL.
+- La portada y las herramientas usan DM Sans, con DM Mono para código y resultados. El fondo
+  es gris claro o grafito. El azul identifica las acciones y el foco. Cada categoría tiene un par
+  de colores para el fondo del icono y su trazo en `src/styles/global.css`.
+- Las cinco teclas son renders WebP transparentes en `public/img/teclas/`. Las páginas de
+  herramienta reutilizan la tecla de su categoría. El icono propio de cada herramienta se
+  mantiene en la ruta de navegación y en las herramientas relacionadas.
+
+## Mantenimiento
+
+El orden de las tarjetas y de los datos estructurados sale de `catalogo` en `src/lib/tools.ts`.
+Al añadir una herramienta, registra su icono en `src/components/Piezas.astro`, su muestra en
+`src/motion/piezas.ts` y su dibujo en `src/components/brand/Motif.astro`. Para una nueva categoría
+también hacen falta un filtro, una tecla y su posición en `src/pages/index.astro`.
+
+Usa `npm run build` antes de regenerar las imágenes para compartir. Con `npm run og -- inicio`
+se genera solo la portada.
+
+---
+
+# Archivo del diseño anterior
+
+Las siguientes notas documentan la etapa Bloques y sus decisiones originales.
 
 ## Brief
 

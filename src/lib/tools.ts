@@ -127,3 +127,10 @@ export const getCategory = (id: CategoryId): Category => {
 export const toolsIn = (id: CategoryId): Tool[] => tools.filter((t) => t.category === id);
 
 export const variantsOf = (slug: ToolSlug): Variant[] => variants.filter((v) => v.parent === slug);
+
+// La primera fila ofrece tareas de distintas categorías. Las nuevas se incorporan solas.
+const destacadas: ToolSlug[] = [
+  "formatear-json", "contar-caracteres", "generador-contrasenas", "calculadora-iva",
+  "conversor-colores", "validar-clabe", "comparar-diff", "timestamp-unix",
+];
+export const catalogo = [...destacadas.map(getTool), ...tools.filter((t) => !destacadas.includes(t.slug))];
