@@ -2,6 +2,7 @@
 // línea lo que su herramienta hace con el texto de la mesa ([data-muestra]).
 // Sin mesa en la página (404) trabajan sobre la frase de ejemplo.
 import { onPage } from "../engine";
+import { analizarTexto } from "../lib/contar";
 import { aMorse } from "../lib/morse";
 import { enteroALetras } from "../lib/numeros-letras";
 import { aRomano } from "../lib/romanos";
@@ -42,7 +43,10 @@ const sha = async (t: string) => {
 
 type Salida = (t: string) => string | Promise<string>;
 const SALIDAS: Record<string, Salida> = {
-  "contar-caracteres": (t) => `${largo(t)} caracteres · ${t.trim() ? t.trim().split(/\s+/).length : 0} palabras`,
+  "contar-caracteres": (t) => {
+    const { caracteres, palabras } = analizarTexto(t);
+    return `${caracteres} ${caracteres === 1 ? "carácter" : "caracteres"} · ${palabras} ${palabras === 1 ? "palabra" : "palabras"}`;
+  },
   "convertir-mayusculas-minusculas": (t) => t.toUpperCase(),
   "remover-acentos": (t) => t.normalize("NFD").replace(/[̀-ͯ]/g, ""),
   "ordenar-lista": (t) => (t.match(/[\p{L}\p{N}]+/gu) ?? []).sort((a, b) => a.localeCompare(b, "es")).join(" · "),
@@ -101,7 +105,7 @@ export function startPiezas() {
 
     const trabajar = (avisar = true) => {
       const mio = ++turno;
-      const texto = mesa?.value || EJEMPLO;
+      const texto = mesa?.value ?? EJEMPLO;
       for (const el of lineas) {
         const salida = SALIDAS[el.dataset.vivo || ""];
         if (!salida) continue;

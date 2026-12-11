@@ -4,7 +4,7 @@
  *   npm run build && npm run og
  *
  * Lee el HTML de ./dist (título, descripción y el motivo SVG de cada
- * herramienta), arma una tarjeta con la identidad "Bloques" y la captura con
+ * herramienta), arma una tarjeta y la captura con
  * Chrome sin interfaz. Escribe public/img/<slug>.jpeg (el inicio es inicio.jpeg).
  * Vuelve a correrlo al agregar herramientas o al cambiar de año (días feriados).
  * Con slugs, solo esas: `npm run og -- garantia` (el inicio solo si se pide `inicio`).
@@ -23,9 +23,6 @@ const ROOT = new URL("..", import.meta.url).pathname;
 const DIST = join(ROOT, "dist");
 const OUT = join(ROOT, "public/img");
 const CHROME = process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-/** Motivos del mosaico del inicio: uno por categoría. */
-const HOME_MOTIFS = ["contar-caracteres", "formatear-json", "generador-contrasenas", "validar-clabe", "numeros-romanos"];
-
 if (!existsSync(DIST)) throw new Error("No existe ./dist: corre npm run build primero.");
 if (!existsSync(CHROME)) throw new Error(`No encontré Chrome en ${CHROME}. Define CHROME_PATH.`);
 
@@ -58,31 +55,25 @@ const page = ({ title, lead, art, url, size, color }) => `<!doctype html>
   body { padding: 28px; background: var(--crema); color: var(--tinta); font-family: "Bricolage Grotesque", system-ui, sans-serif; }
   .bloque { position: relative; height: 100%; padding: 44px 52px; border-radius: 44px; background: var(--pieza);
     display: flex; flex-direction: column; }
-  .bloque.oscuro { background: var(--tinta); color: var(--crema); }
   .brand { display: flex; align-items: center; gap: 14px; font-size: 34px; font-weight: 800; letter-spacing: -0.015em; }
   .brand i { display: grid; grid-template-columns: 15px 15px; gap: 4px; padding: 7px; border-radius: 12px; background: var(--tinta); }
   .brand i b { width: 15px; height: 15px; border-radius: 5px; }
   .ficha { position: absolute; top: 40px; right: 48px; width: 136px; height: 136px; padding: 20px; border-radius: 32px;
     background: var(--tinta); color: var(--crema); rotate: 4deg; }
   .ficha .motif { width: 100%; height: 100%; stroke-width: 4; }
-  .mosaic { position: absolute; top: 44px; right: 52px; display: flex; gap: 10px; }
-  .mosaic span { width: 84px; height: 84px; padding: 16px; border-radius: 22px; color: var(--tinta); --acento-dibujo: #fff; }
-  .mosaic .motif { width: 100%; height: 100%; stroke-width: 4; }
   h1 { margin: auto 0 0; max-width: 1000px; font-size: ${size}px; line-height: 0.92; font-weight: 800;
     font-stretch: 90%; letter-spacing: -0.015em; text-wrap: balance; }
-  .oscuro h1 em { font-style: normal; color: #ffcf4a; }
   p { margin: 22px 0 0; max-width: 900px; font-size: 30px; font-weight: 500; line-height: 1.25; text-wrap: pretty;
     display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   .url { margin-top: 26px; align-self: flex-start; padding: 10px 18px; border-radius: 14px; background: var(--tinta); color: var(--crema);
     font-family: "DM Mono", monospace; font-size: 24px; font-weight: 500; white-space: nowrap; }
-  .oscuro .url { background: var(--crema); color: var(--tinta); }
   ${motifsCss}
   /* Congela cada motivo en su estado "en juego" final. */
   .motif, .motif * { transition-duration: 0s !important; transition-delay: 0s !important;
     animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
 </style></head>
 <body data-play>
-  <div class="bloque${color ? "" : " oscuro"}">
+  <div class="bloque">
     <div class="brand"><i><b style="background:#b8a6ff"></b><b style="background:#96e6c1"></b><b style="background:#ff8767"></b><b style="background:#ffcf4a"></b></i>gomflo</div>
     ${art}
     <h1>${title}</h1>
@@ -122,17 +113,30 @@ for (const ruta of rutas) {
   });
 }
 
-const home = await readFile(join(DIST, "index.html"), "utf8");
-const tiles = Object.fromEntries(
-  [...home.matchAll(/<svg class="motif pieza__dibujo" data-motif="([^"]+)"[\s\S]*?<\/svg>/g)].map((m) => [m[1], m[0]])
-);
-pages.push({
-  slug: "inicio",
-  title: "Herramientas online gratis <em>para el día a día.</em>",
-  lead: "Texto, código, dinero y conversores. En español, sin cuenta y sin instalar nada.",
-  art: `<div class="mosaic">${HOME_MOTIFS.map((s, i) => `<span style="background:${Object.values(COLORES)[i]}">${tiles[s]}</span>`).join("")}</div>`,
-  url: "gomflo.dev",
-});
+// La portada usa las mismas cinco teclas que el catálogo.
+const home = `<!doctype html>
+<html lang="es-MX"><meta charset="utf-8">
+<style>
+  @font-face { font-family: "DM Sans"; src: url("${FONTS}/dm-sans-100_1000-normal.woff2"); font-weight: 100 1000; }
+  body { background: #f8f9fb; color: #14161d; font: 45px "DM Sans"; margin: 64px; }
+  header { display: flex; align-items: center; gap: 15px; font-weight: 820; letter-spacing: -.05em; }
+  h1 { margin: 100px 0 30px; font-size: 78px; letter-spacing: -.022em; font-weight: 735; line-height: 1.05; }
+  span { color: #2e52ec; }
+  p { margin: 0; font-size: 29px; color: #59616e; }
+  aside { position: absolute; width: 520px; height: 400px; top: 110px; right: 25px; }
+  aside::before { content: ""; position: absolute; inset: -30px;
+    background: radial-gradient(#9399ab 1px, transparent 1.2px) center / 18px 18px;
+    mask-image: radial-gradient(ellipse, #000 20%, transparent 72%); }
+  aside img { position: absolute; transform: translate(-50%, -50%); filter: drop-shadow(0 14px 9px #14204030); }
+</style>
+<header><img width="55" src="file://${ROOT}public/favicon.svg">gomflo.dev</header>
+<h1>Herramientas<br>para el <span>día a día.</span></h1>
+<p>Gratis, en español y sin registro.</p>
+<aside>
+  ${[["texto",20,27,186],["codigo",50,49,218],["mexico",78,23,163],["generadores",78,73,175],["conversores",23,74,147]]
+    .map(([key,x,y,w]) => `<img src="file://${OUT}/teclas/${key}.webp" width="${w}" style="top:${y}%;left:${x}%">`).join("")}
+</aside></html>`;
+pages.push({ slug: "inicio" });
 
 const solo = process.argv.slice(2);
 const pedidas = solo.length ? pages.filter((p) => solo.includes(p.slug)) : pages;
@@ -142,7 +146,7 @@ const work = await mkdtemp(join(tmpdir(), "og-"));
 const render = async ({ slug, title, ...rest }) => {
   const htmlPath = join(work, `${slug}.html`);
   const pngPath = join(work, `${slug}.png`);
-  await writeFile(htmlPath, page({ title, ...rest, size: titleSize(title.replace(/<[^>]+>/g, "")) }));
+  await writeFile(htmlPath, slug === "inicio" ? home : page({ title, ...rest, size: titleSize(title.replace(/<[^>]+>/g, "")) }));
   await run(CHROME, [
     "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",
     "--window-size=1200,630", "--virtual-time-budget=6000", `--screenshot=${pngPath}`, `file://${htmlPath}`,

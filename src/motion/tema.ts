@@ -2,7 +2,7 @@
 // script en línea de Layout.astro la pone antes de pintar y tras cada navegación.
 import { onPage } from "../engine";
 
-const COLORES = { light: "#fbf2e1", dark: "#131120" } as const;
+const COLORES = { light: "#f8f9fb", dark: "#111318" } as const;
 
 const actual = () => (document.documentElement.classList.contains("dark") ? "dark" : "light");
 
