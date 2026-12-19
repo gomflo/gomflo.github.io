@@ -1,0 +1,52 @@
+---
+import TinMarinGuia from "../../layouts/TinMarinGuia.astro";
+const faq = [
+  {
+    q: "¿Puedo usar números de empleado en vez de nombres?",
+    a: "Sí. Importa solo los folios o combina el nombre de pila y los últimos dígitos del folio. Si empiezan con cero, guarda esa columna como texto en Excel. Así puedes distinguir a dos personas con el mismo nombre sin mostrar otros datos del personal.",
+  },
+  {
+    q: "¿Cómo paso la rifa de mi computadora a la del evento?",
+    a: "En «Compartir» descarga el archivo de la ruleta y ábrelo en el otro equipo desde «Mis ruletas». Se copian participantes, boletos y premios pendientes. El logo y los sorteos anteriores se quedan en el equipo original.",
+  },
+  {
+    q: "¿Qué hago si falta la persona ganadora?",
+    a: "Acuerden esa regla antes de empezar. Si quedan otras personas, en el anuncio del ganador pulsa «¿No está presente?» y confirma «Devolver premio a la ruleta». La persona queda fuera, el acta se marca como ausente y el siguiente giro reparte el mismo premio. El CSV conserva los dos giros.",
+  },
+];
+---
+<TinMarinGuia
+  slug="rifas-de-empresa"
+  metaTitle="Ruleta para rifas de empresa con Excel y premios"
+  description="Organiza la rifa de tu empresa gratis. Importa participantes desde Excel, anuncia los premios en pantalla completa y descarga los ganadores sin repetir."
+  heading="Rifas de empresa"
+  lead="Prueba la ruleta con tres premios de ejemplo. Para el evento, sustituye la lista, cambia los premios y proyecta la rifa frente al equipo."
+  guiaTitulo="Cómo organizar la rifa de la oficina"
+  faq={faq}
+>
+  <h3>Prepara el Excel de participantes</h3>
+  <p>En la primera hoja, usa una columna llamada «Nombre». Si habrá más de un boleto por persona, agrega otra llamada «Boletos». Pon solo a quienes sí entran en la rifa.</p>
+  <table>
+    <caption>Ejemplo de una rifa con seis boletos</caption>
+    <thead><tr><th>Nombre</th><th>Boletos</th><th>Probabilidad inicial</th></tr></thead>
+    <tbody>
+      <tr><td>Ana R.</td><td>3</td><td>50 %</td></tr>
+      <tr><td>Luis M.</td><td>2</td><td>33.33 %</td></tr>
+      <tr><td>Paola G.</td><td>1</td><td>16.67 %</td></tr>
+    </tbody>
+  </table>
+  <p>Descarga la <a href="/tinmarin/plantilla-rifa.xlsx" download>plantilla de rifa en Excel</a> o el <a href="/tinmarin/ejemplo-rifa.csv" download>ejemplo en CSV</a>. Abre el archivo en «Pegar lista» con el botón «Excel, CSV o TXT». Verifica que el total coincida con tu hoja.</p>
+  <h3>Decide el orden de los premios</h3>
+  <p>Si quieres cerrar con el premio mayor, escríbelo al final en «Premios». Para entregar dos cafeteras a dos personas distintas, escribe «Cafetera» en dos renglones y activa «Un premio por persona».</p>
+  <h3>Si necesitas muchos ganadores</h3>
+  <p>Para repartir, por ejemplo, 40 pases de cine, abre los tres puntos y elige «Varios ganadores». Obtienes hasta 100 personas distintas en una sola acción. Se respetan los boletos y el orden de los premios pendientes. Cada lugar tiene su acta y puedes descargar solo ese grupo de ganadores.</p>
+  <h3>El día de la rifa</h3>
+  <p>Si el salón tiene poca señal, prepara la computadora antes de salir. En «Mis ruletas», pulsa «Preparar para usar sin internet». Espera el aviso, guarda esta página en favoritos y prueba a abrirla sin conexión. Usa el mismo navegador el día de la rifa y guarda una copia de tu lista en Excel.</p>
+  <ol>
+    <li>Usa el lápiz para poner el nombre del evento. En «Personalizar» puedes cargar un logo y ajustar los segundos del giro.</li>
+    <li>Enseña al equipo cuántas personas participan. Si compraron boletos, confirmen las cantidades antes de empezar.</li>
+    <li>Pulsa el botón de pantalla completa. El premio aparece sobre la rueda. Usa «Sortear el siguiente» hasta terminar.</li>
+    <li>Sal de la proyección con Esc y en «Resultados» elige «Esta ronda» para descargar el CSV. Incluye fecha, hora, ruleta, premio, ganador, código y huella.</li>
+  </ol>
+  <p>Si vas a vender boletos con folio, te conviene la <a href="/tinmarin/ruleta-de-numeros/">ruleta de números</a>. Si vas a repartir regalos, consulta las ideas para la <a href="/tinmarin/intercambio-navideno/">posada</a>.</p>
+</TinMarinGuia>

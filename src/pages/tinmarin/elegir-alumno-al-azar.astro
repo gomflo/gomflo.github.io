@@ -8,57 +8,57 @@ const faq = [
   },
   {
     q: "¿Se guarda la lista para la siguiente clase?",
-    a: "Sí, en el navegador de esa computadora: al volver a abrir la página, la ruleta está como la dejaste. La web guarda una ruleta a la vez; para tener una por grupo, guarda cada lista en un documento y pégala al empezar, o usa la app para Android, que guarda ruletas sin límite.",
+    a: "Sí. En «Mis ruletas» puedes crear una por grupo y ponerle el nombre de la materia. Las listas se guardan en el navegador de esa computadora.",
   },
   {
     q: "¿Los nombres de mis alumnos se suben a algún lado?",
-    a: "No. La página no tiene servidor ni cuenta: la lista y los sorteos se quedan en el navegador donde los escribiste.",
+    a: "La herramienta guarda la lista en el navegador. Si tú envías un enlace, un archivo o un QR, quien lo reciba podrá leer los nombres activos. Puedes usar números de lista en lugar de nombres.",
   },
 ];
 ---
 
 <TinMarinGuia
   slug="elegir-alumno-al-azar"
-  metaTitle="Elegir alumno al azar: ruleta para la clase"
-  description="Ruleta para elegir alumno al azar: pega la lista del grupo, proyéctala en pantalla completa y gira. Sin repetir hasta que pasen todos. Gratis y sin cuenta."
-  heading="Elegir alumno al azar con una ruleta en el pizarrón."
-  lead="Pega la lista del grupo, proyecta la ruleta y gira. Nadie puede decir que siempre le toca a los mismos, y con «Sacar al ganador» pasan todos antes de repetir."
+  metaTitle="Ruleta para elegir un alumno al azar en clase"
+  description="Elige un alumno al azar con la ruleta de clase. Guarda una lista por grupo, proyéctala en pantalla completa y reparte turnos sin repetir. Gratis y sin cuenta."
+  heading="Elegir alumno al azar"
+  lead="Pega la lista del grupo, proyecta la ruleta y gira. Con «Sin repetir», todos tienen su turno antes de que empiece la siguiente ronda."
   guiaTitulo="Cómo usarla en clase"
   faq={faq}
 >
   <h3>Pega la lista del grupo</h3>
   <p>
-    Copia la columna de nombres de tu lista de asistencia en Excel o Google Sheets y pégala en el cuadro de texto: cada celda queda como un nombre. Si
-    la lista viene numerada, los números se quitan solos. Ponle a la ruleta el nombre del grupo, como «3.º B · Matemáticas», para que se vea arriba de
-    la rueda.
+    Copia la columna de nombres de Excel o Google Sheets. Pulsa «Pegar lista» y pégala en el cuadro de texto. Cada celda queda como un nombre.
+    Si la lista viene numerada, los números se quitan solos. Con el lápiz del título puedes identificar al grupo, por ejemplo «3.º B · Matemáticas».
   </p>
 
   <h3>Proyéctala</h3>
   <ul>
     <li>
-      El botón de pantalla completa, junto al del sonido, deja solo la ruleta en pantalla: ideal para el proyector o la tele del salón. Sales con
+      El botón de pantalla completa, a la derecha de «Girar ruleta», oculta la lista para aprovechar el espacio del proyector. Sales con
       <code>Esc</code>.
     </li>
     <li>
-      Puedes girar desde la computadora sin tocar el mouse: con la rueda seleccionada, <code>Enter</code> o la barra espaciadora la echan a andar.
+      Con la rueda seleccionada, pulsa <code>Enter</code> o la barra espaciadora para girar.
     </li>
     <li>Si el salón está en silencio o en examen, apaga el sonido con su botón.</li>
   </ul>
 
   <h3>Que pasen todos antes de repetir</h3>
   <p>
-    Activa «Sacar al ganador». Quien sale deja la ruleta y abajo se lleva la cuenta de cuántos ya pasaron. Cuando ya no queda nadie, la ruleta te lo
-    dice y «Regresar a todos» empieza otra ronda. Si alguien faltó, quítalo en «Lista y boletos» con la cruz junto a su nombre.
+    Activa «Sin repetir». Quien sale deja la ruleta y abajo se lleva la cuenta de cuántos ya pasaron. Cuando ya no queda nadie, la ruleta te lo
+    dice y «Regresar a todos» empieza otra ronda. Si alguien faltó, quítalo con la cruz junto a su nombre.
   </p>
 
   <h3>Ideas para usarla</h3>
   <ul>
     <li>Quién pasa al pizarrón o responde la siguiente pregunta</li>
     <li>Quién lee en voz alta o revisa la tarea</li>
-    <li>El orden de las exposiciones: sortea hasta que no quede nadie y anota el lugar de cada quien</li>
+    <li>En qué orden pasarán los equipos a exponer</li>
     <li>Quién reparte el material o borra el pizarrón esta semana</li>
   </ul>
   <p>
-    Para el orden de exposiciones con más detalle, mira <a href="/tinmarin/sortear-sin-repetir/">cómo sortear sin repetir</a>.
+    Si vas a <a href="/tinmarin/equipos-al-azar/">formar equipos al azar</a>, puedes descargar el reparto.
+    Para asignar turnos de exposición, consulta <a href="/tinmarin/sortear-sin-repetir/">cómo sortear sin repetir</a>.
   </p>
 </TinMarinGuia>

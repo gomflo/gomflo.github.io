@@ -1,7 +1,7 @@
 ---
 import {
   ArrowUpRight, ArrowDownAZ, Binary, Braces, CalendarCheck, CalendarClock,
-  CalendarDays, CaseSensitive, Clock, FileCode2, Fingerprint, Gift, Hash, KeyRound, Landmark,
+  CalendarDays, CaseSensitive, Clock, FileCode2, FerrisWheel, Fingerprint, Gift, Hash, KeyRound, Landmark,
   LetterText, Link2, Monitor, Palette, Pencil, Percent, Radio, Receipt, ShieldCheck, Signature,
   SquareSplitHorizontal, TextCursorInput, Type, WholeWord, type LucideIcon,
 } from "lucide-react";
@@ -27,6 +27,7 @@ const iconos: Record<ToolSlug, LucideIcon> = {
   "conversor-cron": CalendarClock,
   "user-agent": Monitor,
   "que-dibujar": Pencil,
+  tinmarin: FerrisWheel,
   "validar-clabe": Landmark,
   "calculadora-iva": Percent,
   "calculadora-aguinaldo": Gift,
@@ -45,8 +46,8 @@ const iconos: Record<ToolSlug, LucideIcon> = {
     const Icono = iconos[tool.slug];
     const categoria = getCategory(tool.category);
     return (
-      <li data-pieza={`${tool.title} ${tool.desc} ${categoria.title} ${tool.slug}`} data-cat={tool.category}>
-        <a href={tool.href} class="tarjeta" data-cat={tool.category}>
+      <li data-pieza={`${tool.title} ${tool.desc} ${categoria.title} ${tool.slug}${tool.slug === "tinmarin" ? " Tin Marín ruleta aleatoria tómbola números" : ""}`} data-cat={tool.category}>
+        <a href={tool.href} data-astro-reload={tool.slug === "tinmarin" || undefined} class="tarjeta" data-cat={tool.category}>
           <span class="icono"><Icono size={25} strokeWidth={2.1} aria-hidden="true" /></span>
           <span class="nombre" data-nombre>{tool.title}</span>
           <span class="desc">{tool.desc}</span>

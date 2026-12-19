@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
+import { tinMarinOffline } from './scripts/offline-tinmarin.mjs';
 
 // https://astro.build/config
 export default defineConfig({
@@ -11,6 +12,7 @@ export default defineConfig({
   trailingSlash: 'always',
   integrations: [
     react(),
+    tinMarinOffline,
     // client:afterpaint: islas que esperan al primer cuadro y a estar a la vista (src/directives/afterpaint.js).
     {
       name: 'afterpaint',

@@ -152,7 +152,7 @@ La lista completa y sus categorías viven en `src/lib/tools.ts`.
 | `/contador-de-palabras` | CharacterCounter (`focus="words"`) | variante de contar-caracteres |
 | `/dias-feriados` | HolidayCalendar (Astro) | variante de dias-habiles |
 | `/partidos-de-hoy` | MatchGuide | fuera del catálogo, identidad propia |
-| `/tinmarin` | TinMarin | fuera del catálogo, identidad de la app |
+| `/tinmarin` | TinMarin | generadores, identidad propia |
 | `/frijolito` | Cantador | fuera del catálogo, identidad de la app |
 | `/android` | El cajón (Astro) | fuera del catálogo, identidad propia |
 | `/guardadito` | Página de la app (Astro, `Layout.astro`) | fuera del catálogo |
@@ -216,14 +216,14 @@ La lista completa y sus categorías viven en `src/lib/tools.ts`.
 - **Sin capturas**: las de la ficha traen nombres de restaurantes y marcas como datos de ejemplo; si la app saca capturas sin ellos, agrégalas como en `/pastillero/` (con su copia de 270 px). Icono en `public/img/android/coperacha/` (`icono-192.webp`, del `icono-512.png` de la ficha). La imagen para compartir `public/img/coperacha.jpeg` es la parte izquierda del gráfico de la ficha (`docs/tienda/grafico-1024x500-es.png`: icono, nombre y lema, sin el teléfono con el ticket) a 630 px de alto sobre su fondo `rgb(218,223,227)`; `npm run og` no la genera
 
 ### Tin Marín en la web (`/tinmarin/`)
-- La ruleta de la app para Android (`~/code/tinmarin`) en el navegador, con su identidad (tema Feria; sistema en `~/code/tinmarin/DESIGN.md`): no usa `Layout.astro` ni `global.css`, sino `styles/tinmarin.css` con clases `tm-*`
-- El sorteo está portado tal cual de la app: `src/lib/tinmarin/sorteo.ts` (FairDraw: SplitMix64 con BigInt, huella SHA-256), `lista.ts` (ListParser) y `rueda.ts` (WheelLayout, SpinPlan). Un código del teléfono se comprueba en la web y al revés: no cambies nada ahí sin volver a cotejarlo contra el Kotlin de la app (mismo ganador, punto de parada, código y huella)
-- Interfaz en `src/components/tinmarin/`: `Rueda.tsx` (canvas, gesto y giro, sin re-render durante el giro), `cara.ts` (la cara de la rueda en un canvas aparte), `Resultado.tsx` (el ganador), `tarjeta.ts` (imagen para compartir), `TinMarin.tsx` (estado en `localStorage` "tinmarin", editor, sorteos y comprobador)
-- Lo que se queda en la app (video, varias ruletas, temas, Pro) es la razón para bajarla: la página la enlaza a Google Play. El aviso de privacidad de la app sigue en `public/tinmarin/privacidad/`
-- Sonidos de la app en `public/tinmarin/sonidos/`; DM Sans en `public/fonts/dm-sans-100_1000-normal.woff2`
-- Plantilla compartida `layouts/TinMarinLayout.astro` (cabeza con SEO e imagen, barra, pie). Guías por uso en `src/pages/tinmarin/<slug>.astro` con `layouts/TinMarinGuia.astro`: la ruleta adentro (`<TinMarin completa={false} />`, sin sorteos ni comprobador, que viven en `/tinmarin/`), guía, app, FAQ y enlaces. El catálogo de guías está en `src/data/tinmarin-guias.ts`; solo describe lo que la herramienta hace
-- Imágenes para compartir: `npm run og:tinmarin` (`scripts/og-tinmarin.mjs`, no necesita build) escribe `public/img/tinmarin.jpeg` y `public/img/tinmarin/<slug>.jpeg`. Córrelo al agregar una guía
-- Enlaces a Google Play con `playLink(url, campaign)` de `src/lib/play.ts` (agrega `&referrer=` con utm_source=gomflo.dev, utm_medium=web y utm_campaign de la página). En JSON-LD `installUrl` va sin referrer
+- La ruleta figura en el catálogo de generadores. Tiene identidad propia en `src/styles/tinmarin.css`, clases `tm-*`, las fuentes locales de `public/fonts/tm/` y los sonidos de la app en `public/tinmarin/sonidos/`.
+- `src/lib/tinmarin/sorteo.ts`, `lista.ts` y `rueda.ts` son compatibles con el Kotlin de `~/code/tinmarin`. Al cambiar el sorteo, coteja el ganador, la fracción, el código, la huella y el reparto de amigo secreto. Hay vectores de referencia en `src/lib/tinmarin.test.ts`.
+- `estado.ts` mantiene las ruletas, boletos, premios, rondas y últimas 500 actas en la clave local `tinmarin`. Conserva la migración de datos anteriores. `archivos.ts` maneja Excel, CSV, TXT, JSON y copias por enlace. Solo se comparten las filas activas y los premios pendientes. Los papelitos del intercambio viven en la sesión de la pestaña.
+- En `src/components/tinmarin/`, `TinMarin.tsx` coordina la herramienta, `Cara.tsx` e `Ilustraciones.tsx` dibujan el SVG inicial y `Rueda.tsx` controla el gesto y la animación. `Resultado.tsx`, `boleto.ts` y `video.ts` muestran y exportan el acta. El QR de la tarjeta solo lleva código y huella.
+- `TinMarinLayout.astro` incluye los metadatos y el pie. `TinMarinGuia.astro` incluye la ruleta interactiva, los resultados, la guía y las preguntas. Solo la portada lleva el comprobador. Para agregar un uso, registra la guía y su plantilla en `src/data/tinmarin-guias.ts` y crea la ruta bajo `src/pages/tinmarin/`. Ver `docs/tinmarin-seo.md`.
+- Al cambiar el diseño de la rueda o las guías, ejecuta `npm run build && npm run og:tinmarin && npm run build`. Las imágenes de 1200 × 630 parten de las páginas compiladas. `npm run test:tinmarin` usa Playwright y los archivos de `dist/`. También admite `-- chromium firefox webkit` con los tres motores instalados.
+- El modo sin conexión se activa solo al pedirlo en «Mis ruletas». La integración `scripts/offline-tinmarin.mjs` genera `dist/tinmarin/sw.js` con las páginas y sus importaciones al compilar. Si agregas archivos públicos nuevos que se abran bajo demanda, inclúyelos en esa lista y prueba a abrirlos sin red. La prueba levanta un servidor local temporal y lo apaga antes de reabrir la herramienta.
+- El enlace de Android usa `playLink(url, campaign)`. Su aviso de privacidad sigue en `public/tinmarin/privacidad/`.
 
 ### Frijolito en la web (`/frijolito/`)
 - El cantador de lotería de la app para Android (`~/code/frijolito`) en el navegador, con su identidad (la mesa toma la tinta de la carta, papel crema, Fraunces e Instrument Sans; sistema en `~/code/frijolito/DESIGN.md`): no usa `Layout.astro` ni `global.css`, sino `styles/frijolito.css` con clases `fj-*`. En la web la mesa va 15 % más honda que en la app (`--fondo`) por contraste

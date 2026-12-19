@@ -145,3 +145,13 @@ export class Flapper {
     this.velocity = 0;
   }
 }
+
+export const bandSize = (length: number) => length > 180 ? Math.ceil(length / 144) : 1;
+
+// En una ruleta densa, la franja y las filas que abarca deben compartir color.
+// Se conservan la identidad y los límites exactos de cada participante.
+export function bandColors(slices: Slice[], colors: number) {
+  const width = bandSize(slices.length);
+  if (width === 1) return slices;
+  return slices.map((s, i) => ({ ...s, color: Math.floor(i / width) % colors }));
+}

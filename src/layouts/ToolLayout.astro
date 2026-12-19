@@ -162,7 +162,7 @@ const jsonLd = JSON.stringify(structuredData).replace(/</g, "\\u003c");
         <ul class="mas-lista" role="list">
           {related.map((t) => (
             <li>
-              <a href={t.href} class="relacionada motif-trigger" data-cat={t.category}>
+              <a href={t.href} data-astro-reload={t.slug === "tinmarin" || undefined} class="relacionada motif-trigger" data-cat={t.category}>
                 <Motif slug={t.slug} class="pieza__dibujo" />
                 <span data-nombre>{t.title}</span>
               </a>

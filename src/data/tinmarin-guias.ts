@@ -1,43 +1,60 @@
-// Las guías de Tin Marín: una página por uso (src/pages/tinmarin/<slug>.astro), con la ruleta adentro.
-// De aquí salen los enlaces entre ellas y desde /tinmarin/, y las imágenes para compartir (scripts/og-tinmarin.mjs).
+// Cada guía abre la herramienta adecuada y también sirve como destino para compartir.
+import type { Preset } from "../lib/tinmarin/estado";
 
-export type Guia = {
-  slug: string;
-  /** Título del enlace y de la imagen para compartir. */
-  nombre: string;
-  /** Una línea de qué resuelve, para la tarjeta del enlace. */
-  resumen: string;
-};
-
+export type Guia = { slug: string; nombre: string; resumen: string; preset: Preset };
 export const guias: Guia[] = [
   {
-    slug: "sorteo-whatsapp-instagram",
-    nombre: "Sorteo por WhatsApp o Instagram",
-    resumen: "Pega la lista del grupo o los comentarios, sortea en vivo y comparte el código para que cualquiera lo compruebe.",
-  },
-  {
-    slug: "elegir-alumno-al-azar",
-    nombre: "Elegir alumno al azar",
-    resumen: "Pasa a alguien al pizarrón sin favoritos: proyecta la ruleta con tu lista del grupo.",
-  },
-  {
-    slug: "sortear-sin-repetir",
-    nombre: "Sortear sin repetir",
-    resumen: "Varios ganadores en orden, turnos para exponer o quién lleva qué: cada quien sale una sola vez.",
+    slug: "rifas-de-empresa",
+    nombre: "Rifas de empresa",
+    resumen: "Importa el Excel del equipo, proyecta los premios y llévate la lista de ganadores.",
+    preset: "oficina",
   },
   {
     slug: "ruleta-de-numeros",
     nombre: "Ruleta de números",
-    resumen: "Del 1 al 100 o del 1 al 500: arma la ruleta de tu rifa con boletos numerados en un toque.",
+    resumen: "Sortea boletos del 1 al 100 o elige tu propio rango, con saltos y ceros a la izquierda.",
+    preset: "numeros",
   },
   {
-    slug: "amigo-secreto",
-    nombre: "Amigo secreto",
-    resumen: "Reparte el amigo secreto en el teléfono: a nadie le toca su nombre y cada quien ve solo a quién le regala.",
+    slug: "ruleta-si-o-no",
+    nombre: "Ruleta de sí o no",
+    resumen: "Dos respuestas y la misma probabilidad para cada una. Gira para decidir.",
+    preset: "siono",
+  },
+  {
+    slug: "sortear-sin-repetir",
+    nombre: "Sortear sin repetir",
+    resumen: "Elige varios ganadores o reparte turnos sin que le toque dos veces a la misma persona.",
+    preset: "turnos",
+  },
+  {
+    slug: "equipos-al-azar",
+    nombre: "Equipos al azar",
+    resumen: "Divide al grupo en equipos de tamaño parecido y descarga el reparto.",
+    preset: "equipos",
+  },
+  {
+    slug: "elegir-alumno-al-azar",
+    nombre: "Elegir alumno al azar",
+    resumen: "Guarda una lista por grupo y elige a quién le toca pasar al pizarrón.",
+    preset: "clase",
+  },
+  {
+    slug: "sorteo-whatsapp-instagram",
+    nombre: "Sorteo por WhatsApp o Instagram",
+    resumen: "Limpia los nombres repetidos, gira en vivo y comparte el resultado en el grupo.",
+    preset: "redes",
   },
   {
     slug: "intercambio-navideno",
     nombre: "Intercambio navideño y posada",
-    resumen: "El orden de los regalos robados, quién da su regalo primero y la rifa de la posada sin repetir.",
+    resumen: "Define el orden de los regalos robados o rifa los obsequios de la posada.",
+    preset: "posada",
+  },
+  {
+    slug: "amigo-secreto",
+    nombre: "Amigo secreto",
+    resumen: "Reparte los papelitos en un solo teléfono y decide con la ruleta quién entrega primero.",
+    preset: "intercambio",
   },
 ];

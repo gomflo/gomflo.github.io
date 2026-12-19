@@ -18,6 +18,7 @@ export type ToolSlug =
   | "conversor-cron"
   | "user-agent"
   | "que-dibujar"
+  | "tinmarin"
   | "validar-clabe"
   | "calculadora-iva"
   | "calculadora-aguinaldo"
@@ -48,7 +49,7 @@ export interface Tool {
 export const categories: Category[] = [
   { id: "texto", title: "Texto", desc: "Cuenta, limpia, ordena y transforma lo que escribes." },
   { id: "codigo", title: "Código y datos", desc: "Formatos que aparecen todos los días en una API." },
-  { id: "generadores", title: "Generadores y utilidades", desc: "Contraseñas, identificadores, hashes, colores e ideas para dibujar." },
+  { id: "generadores", title: "Generadores y utilidades", desc: "Ruletas, contraseñas, identificadores, hashes, colores e ideas para dibujar." },
   { id: "mexico", title: "Dinero y plazos en México", desc: "CLABE, IVA, aguinaldo, suscripciones, garantías y días hábiles con las reglas de aquí." },
   { id: "conversores", title: "Conversores", desc: "Romanos, morse y binario, de ida y de vuelta." },
 ];
@@ -71,6 +72,7 @@ export const tools: Tool[] = [
   { slug: "timestamp-unix", href: "/timestamp-unix/", title: "Timestamp Unix", desc: "Convierte un timestamp a fecha y una fecha a timestamp.", category: "codigo" },
 
   // Generadores y utilidades
+  { slug: "tinmarin", href: "/tinmarin/", title: "Ruleta de nombres", desc: "Haz rifas y sorteos al azar con premios, boletos y ganadores sin repetir.", category: "generadores" },
   { slug: "generador-contrasenas", href: "/generador-contrasenas/", title: "Generador de contraseñas", desc: "Contraseñas seguras y aleatorias con la longitud que elijas.", category: "generadores" },
   { slug: "generador-uuid", href: "/generador-uuid/", title: "Generador de UUID", desc: "UUID v4 y v7, uno o cien a la vez.", category: "generadores" },
   { slug: "generador-hash", href: "/generador-hash/", title: "Generador de hash", desc: "MD5, SHA-1 y SHA-256 de un texto o archivo.", category: "generadores" },
@@ -131,6 +133,6 @@ export const variantsOf = (slug: ToolSlug): Variant[] => variants.filter((v) => 
 // La primera fila ofrece tareas de distintas categorías. Las nuevas se incorporan solas.
 const destacadas: ToolSlug[] = [
   "formatear-json", "contar-caracteres", "generador-contrasenas", "calculadora-iva",
-  "conversor-colores", "validar-clabe", "comparar-diff", "timestamp-unix",
+  "tinmarin", "conversor-colores", "validar-clabe", "comparar-diff", "timestamp-unix",
 ];
 export const catalogo = [...destacadas.map(getTool), ...tools.filter((t) => !destacadas.includes(t.slug))];

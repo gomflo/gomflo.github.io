@@ -67,17 +67,8 @@ export function pick(seed: bigint, weights: number[]): Pick {
 
 /** Huella corta de la lista participante (nombre y boletos, en orden). Cambia si cambia cualquier cosa. */
 export async function listHash(entries: { label: string; weight: number }[]): Promise<string> {
-  const encoder = new TextEncoder();
-  const parts: Uint8Array[] = [];
-  for (const { label, weight } of entries) {
-    parts.push(encoder.encode(label), Uint8Array.of(0x1f), encoder.encode(String(weight)), Uint8Array.of(0x0a));
-  }
-  const bytes = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
-  let offset = 0;
-  for (const p of parts) {
-    bytes.set(p, offset);
-    offset += p.length;
-  }
+  // Codificar de una vez evita crear 40,000 arreglos al girar con una lista completa.
+  const bytes = new TextEncoder().encode(entries.map(e => e.label + "\x1f" + e.weight + "\n").join(""));
   const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
   return Array.from(digest.slice(0, 6), (b) => b.toString(16).padStart(2, "0").toUpperCase()).join("");
 }
@@ -93,4 +84,20 @@ export function parseSeedCode(code: string): bigint | null {
   const hex = code.replace(/[^0-9a-z]/gi, "");
   if (!/^[0-9a-f]{16}$/i.test(hex)) return null;
   return BigInt(`0x${hex}`);
+}
+
+/** Mismo reparto sin exclusiones que SecretExchange.kt. Repetir el barajado completo
+ * evita favorecer a las últimas personas cuando alguien se toca a sí mismo. */
+export function exchange(seed: bigint, size: number): number[] {
+  if (!Number.isInteger(size) || size < 2 || size > 10000) throw new Error("Se necesitan entre 2 y 10,000 participantes.");
+  const random = new SplitMix64(seed);
+  for (let attempt = 0; attempt < 20000; attempt++) {
+    const order = Array.from({ length: size }, (_, i) => i);
+    for (let i = size - 1; i > 0; i--) {
+      const j = Number(random.nextBelow(BigInt(i + 1)));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    if (order.every((j, i) => i !== j)) return order;
+  }
+  throw new Error("No se pudo repartir. Vuelve a intentarlo.");
 }

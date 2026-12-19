@@ -1,42 +1,22 @@
 ---
-// Enlaces a las guías de Tin Marín, menos la página en la que estás.
+import { ArrowUpRight } from "lucide-react";
 import { guias } from "../../data/tinmarin-guias";
 
-interface Props {
-  titulo: string;
-  lead?: string;
-  /** Slug de la guía actual, para no enlazarla a sí misma. */
-  actual?: string;
-}
-
-const { titulo, lead, actual } = Astro.props;
+interface Props { titulo: string; actual?: string }
+const { titulo, actual } = Astro.props;
+const links = guias.filter(g => g.slug !== actual);
+if (actual) links.unshift({ slug: "", preset: "nombres", nombre: "Ruleta de nombres", resumen: "Crea tu propia lista y comprueba un sorteo con el código del acta." });
 ---
-
 <section class="tm-seccion marco" aria-labelledby="guias-titulo">
-  <h2 id="guias-titulo" class="tm-seccion__titulo">{titulo}</h2>
-  {lead && <p class="tm-seccion__lead">{lead}</p>}
+  <h2 id="guias-titulo">{titulo}</h2>
   <ul class="tm-guias">
-    {
-      guias
-        .filter((g) => g.slug !== actual)
-        .map((g) => (
-          <li>
-            <a class="tm-tarjeta" href={`/tinmarin/${g.slug}/`}>
-              <strong>{g.nombre}</strong>
-              <span>{g.resumen}</span>
-            </a>
-          </li>
-        ))
-    }
-    {
-      actual && (
-        <li>
-          <a class="tm-tarjeta" href="/tinmarin/">
-            <strong>La ruleta completa</strong>
-            <span>Tus sorteos con su acta y el comprobador de códigos, en la página de Tin Marín.</span>
-          </a>
-        </li>
-      )
-    }
+    {links.map(g =>
+      <li>
+        <a href={g.slug ? `/tinmarin/${g.slug}/` : "/tinmarin/"}>
+          <strong>{g.nombre}</strong><ArrowUpRight size={20} aria-hidden="true"/>
+          <span>{g.resumen}</span>
+        </a>
+      </li>
+    )}
   </ul>
 </section>

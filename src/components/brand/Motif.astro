@@ -27,6 +27,16 @@ const { slug, class: className } = Astro.props;
   aria-hidden="true"
   focusable="false"
 >
+  {slug === "tinmarin" && (
+    <>
+      <g class="m-ruleta">
+        <circle cx="29" cy="32" r="23" />
+        <path d="M29 9v46M9 20.5l40 23m-40 0 40-23" />
+        <circle cx="29" cy="32" r="5" class="m-accent" fill="currentColor" />
+      </g>
+      <path class="m-accent" d="M58 27 48 32l10 5Z" fill="currentColor" />
+    </>
+  )}
   {slug === "formatear-json" && (
     <>
       <g class="m-dots" fill="currentColor" stroke="none">

@@ -1,0 +1,34 @@
+---
+import TinMarinGuia from "../../layouts/TinMarinGuia.astro";
+const faq = [
+  {
+    q: "¿Sí y no tienen la misma probabilidad?",
+    a: "Sí. La plantilla tiene una casilla para cada respuesta y un boleto por casilla. Cada una ocupa media rueda. Si modificas los boletos, cambiarán las proporciones.",
+  },
+  {
+    q: "¿Puedo agregar «tal vez»?",
+    a: "Escribe «Tal vez» en «Agregar nombre» y pulsa el botón de más. Con un boleto por respuesta habrá tres partes iguales y a cada una le corresponderá un tercio de las posibilidades.",
+  },
+  {
+    q: "¿Por qué salió sí varias veces seguidas?",
+    a: "Cada giro es independiente mientras estén las dos opciones. Con probabilidades iguales, la posibilidad de obtener tres sí seguidos en tres giros es de una entre ocho.",
+  },
+];
+---
+<TinMarinGuia
+  slug="ruleta-si-o-no"
+  metaTitle="Ruleta de sí o no online para decidir al azar"
+  description="¿Sí o no? Gira la ruleta gratis para decidir al azar entre dos opciones con 50 % de probabilidad. Cambia las respuestas o añade «tal vez» si lo necesitas."
+  heading="Ruleta de sí o no"
+  lead="Haz una pregunta que tenga dos respuestas y toca la rueda. La ruleta empieza con un sí y un no, cada uno con la mitad de las posibilidades."
+  guiaTitulo="Una decisión entre dos opciones"
+  faq={faq}
+>
+  <h3>Cuando las dos opciones te parecen buenas</h3>
+  <p>¿Pedimos pizza? ¿Hacemos la reunión en la terraza? Acuerden primero lo que significa cada respuesta. Toca la ruleta y el dedo señalará la elegida.</p>
+  <h3>¿Cine o boliche?</h3>
+  <p>Cambia «Sí» por «Cine» y «No» por «Boliche» directamente en las filas. Conserva un boleto por opción para mantener el reparto a la mitad. En «Mis ruletas» puedes volver a abrir la plantilla original.</p>
+  <h3>Al mejor de tres</h3>
+  <p>Deja «Sin repetir» apagado. Gira dos veces y, si empatan, haz un tercer giro. En «Resultados» aparecen primero los giros más recientes. Si activas «Sin repetir», después del primer giro quedará una sola respuesta.</p>
+  <p>Para decidir el orden de más de dos personas, prueba <a href="/tinmarin/sortear-sin-repetir/">sortear turnos sin repetir</a>.</p>
+</TinMarinGuia>

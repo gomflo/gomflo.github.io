@@ -64,6 +64,10 @@ const SALIDAS: Record<string, Salida> = {
   "conversor-colores": color,
   "conversor-cron": () => "*/5 * * * * → cada 5 minutos",
   "user-agent": navegador,
+  tinmarin: (t) => {
+    const names = t.split(/[,;\n]/).map(s => s.trim()).filter(Boolean);
+    return names.length ? `Al azar → ${names[crypto.getRandomValues(new Uint32Array(1))[0] % names.length]}` : "Pega nombres para sortear";
+  },
   // Unas cuantas del generador, sin cargar sus 500 ideas en el inicio.
   "que-dibujar": (t) => `dibuja: ${IDEAS_MUESTRA[largo(t) % IDEAS_MUESTRA.length]}`,
   "validar-clabe": () => "banco · plaza · cuenta · control",

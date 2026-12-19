@@ -547,3 +547,8 @@
     transition-delay: 0s !important;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .m-ruleta { transform-origin: 29px 32px; transition: transform .8s var(--ease-out); }
+  .motif-trigger:is(:hover, :focus-visible, [data-play]) .m-ruleta { transform: rotate(295deg); }
+}

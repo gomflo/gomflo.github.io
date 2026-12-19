@@ -1,115 +1,72 @@
 ---
-// Una guía de Tin Marín (/tinmarin/<slug>/): la ruleta arriba, lista para usarse, y abajo cómo hacerlo para
-// ese caso, la app, preguntas frecuentes y las otras guías. El contenido de la guía va en el slot.
 import TinMarinLayout from "./TinMarinLayout.astro";
 import TinMarin from "../components/tinmarin/TinMarin";
 import Telefono from "../components/tinmarin/Telefono.astro";
 import Guias from "../components/tinmarin/Guias.astro";
 import { guias } from "../data/tinmarin-guias";
 
-export interface Faq {
-  q: string;
-  a: string;
-}
-
 interface Props {
   slug: string;
-  /** Título de la pestaña y de buscadores, sin el sufijo del sitio (≤ 60 caracteres con él). */
   metaTitle: string;
   description: string;
   heading: string;
   lead: string;
-  /** Título de la sección con la guía. */
   guiaTitulo: string;
-  faq: Faq[];
-  /** Muestra el relleno «Del 1 al N» en la ruleta. */
-  numeros?: boolean;
+  faq: { q: string; a: string }[];
   telefono?: { titulo?: string; puntos?: string[] };
 }
-
-const { slug, metaTitle, description, heading, lead, guiaTitulo, faq, numeros = false, telefono } = Astro.props;
-const guia = guias.find((g) => g.slug === slug)!;
+const { slug, metaTitle, description, heading, lead, guiaTitulo, faq, telefono } = Astro.props;
+const guia = guias.find(g => g.slug === slug)!;
 const site = Astro.site!;
 const canonicalURL = new URL(Astro.url.pathname, site).href;
-const campaign = `tinmarin-${slug}`;
-
+const parent = new URL("/tinmarin/", site).href;
+const image = `/img/tinmarin/${slug}.jpeg`;
+const title = `${metaTitle} | Tin Marín`;
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": "WebPage",
-      name: metaTitle,
-      url: canonicalURL,
-      description,
-      inLanguage: "es-MX",
-      isPartOf: { "@type": "WebSite", name: "gomflo.dev", url: new URL("/", site).href },
-      about: { "@type": "WebApplication", name: "Tin Marín: ruleta de nombres", url: new URL("/tinmarin/", site).href },
+      "@type": "WebPage", "@id": canonicalURL, name: title, url: canonicalURL, description,
+      image: new URL(image, site).href, inLanguage: "es-MX",
+      isPartOf: { "@type": "WebSite", name: "gomflo.dev", url: site.href },
+      about: { "@type": "WebApplication", "@id": parent + "#app", name: "Tin Marín", url: parent },
+      breadcrumb: { "@id": canonicalURL + "#migas" },
     },
     {
-      "@type": "BreadcrumbList",
+      "@type": "BreadcrumbList", "@id": canonicalURL + "#migas",
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Inicio", item: new URL("/", site).href },
-        { "@type": "ListItem", position: 2, name: "Tin Marín", item: new URL("/tinmarin/", site).href },
+        { "@type": "ListItem", position: 1, name: "Herramientas", item: site.href },
+        { "@type": "ListItem", position: 2, name: "Ruleta de nombres", item: parent },
         { "@type": "ListItem", position: 3, name: guia.nombre, item: canonicalURL },
       ],
-    },
-    {
-      "@type": "FAQPage",
-      mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
     },
   ],
 };
 ---
 
-<TinMarinLayout
-  title={`${metaTitle} | gomflo.dev`}
-  description={description}
-  image={`/img/tinmarin/${slug}.jpeg`}
-  imageAlt={`${guia.nombre} con Tin Marín, la ruleta de nombres de gomflo.dev`}
-  jsonLd={jsonLd}
-  campaign={campaign}
->
-  <nav class="tm-migas marco" aria-label="Estás en">
-    <ol>
-      <li><a href="/tinmarin/">Tin Marín</a></li>
-      <li aria-current="page">{guia.nombre}</li>
-    </ol>
-  </nav>
-
-  <div class="tm-portada marco">
-    <h1>{heading}</h1>
-    <p>{lead}</p>
-  </div>
-
-  <TinMarin client:load completa={false} numeros={numeros} />
-
-  <p class="tm-tras marco">
-    Cada sorteo queda guardado con su acta en este navegador: míralo en <a href="/tinmarin/#sorteos">tus sorteos</a> o revisa el de alguien más en
-    <a href="/tinmarin/#comprobar">Comprueba un sorteo</a>.
-  </p>
-
-  <section class="tm-seccion marco" aria-labelledby="guia-titulo">
-    <h2 id="guia-titulo" class="tm-seccion__titulo">{guiaTitulo}</h2>
+<TinMarinLayout title={title} description={description} image={image} imageAlt={`${guia.nombre} con Tin Marín`} jsonLd={jsonLd}>
+  <TinMarin client:load completa={false} heading={heading} preset={guia.preset} />
+  <section class="tm-seccion marco tm-articulo" aria-labelledby="guia-titulo">
+    <div>
+      <nav class="tm-migas" aria-label="Ruta de navegación">
+        <a href="/tinmarin/">Ruleta de nombres</a><span aria-hidden="true">/</span><span aria-current="page">{guia.nombre}</span>
+      </nav>
+      <h2 id="guia-titulo">{guiaTitulo}</h2>
+      <p class="tm-seccion__lead">{lead}</p>
+    </div>
     <div class="tm-guia">
       <slot />
+      <p>Abre <a href="#sorteos">Resultados</a> para consultar tus giros o <a href="/tinmarin/#comprobar">comprueba un sorteo con su código</a>.</p>
     </div>
   </section>
 
-  <Telefono campaign={campaign} {...telefono} />
-
-  <section class="tm-seccion marco" aria-labelledby="faq-titulo">
-    <h2 id="faq-titulo" class="tm-seccion__titulo">Preguntas frecuentes</h2>
+  <section class="tm-seccion marco tm-preguntas" aria-labelledby="faq-titulo">
+    <h2 id="faq-titulo">Preguntas frecuentes</h2>
     <div class="tm-faq">
-      {
-        faq.map((f) => (
-          <details class="tm-tarjeta">
-            <summary>{f.q}</summary>
-            <p>{f.a}</p>
-          </details>
-        ))
-      }
+      {faq.map(f => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
     </div>
   </section>
 
   <Guias titulo="Otras formas de usar Tin Marín" actual={slug} />
+  <Telefono campaign={`tinmarin-${slug}`} {...telefono} />
 </TinMarinLayout>

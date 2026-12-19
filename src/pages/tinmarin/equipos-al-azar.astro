@@ -1,0 +1,35 @@
+---
+import TinMarinGuia from "../../layouts/TinMarinGuia.astro";
+const faq = [
+  {
+    q: "¿Qué pasa si la cantidad de personas no es divisible entre los equipos?",
+    a: "La diferencia es de una persona como máximo. Por ejemplo, al dividir 23 personas en cuatro equipos quedan tres de seis y uno de cinco.",
+  },
+  {
+    q: "¿Puedo formar parejas al azar?",
+    a: "Sí. Para 16 personas elige ocho equipos. Si son 17 y eliges ocho, tendrás siete parejas y un trío. Nadie queda fuera.",
+  },
+  {
+    q: "¿Se toman en cuenta los boletos?",
+    a: "En los equipos, cada fila activa ocupa un lugar, aunque tenga varios boletos. Si un nombre aparece en dos filas podría entrar dos veces. Limpia los repetidos antes de repartir.",
+  },
+];
+---
+<TinMarinGuia
+  slug="equipos-al-azar"
+  metaTitle="Generador de equipos al azar para clase y trabajo"
+  description="Forma equipos al azar con una lista de nombres, crea parejas o grupos de tamaños similares y descarga el reparto en CSV. Gratis y sin registro en Tin Marín."
+  heading="Equipos al azar"
+  lead="Pega los nombres y pulsa «Equipos». Elige cuántos grupos necesitas y descarga la distribución para llevarla a clase o a tu reunión."
+  guiaTitulo="Cómo repartir una lista en grupos"
+  faq={faq}
+>
+  <h3>Una persona por fila</h3>
+  <p>Si copiaste los nombres de un chat, abre el menú de tres puntos y elige «Quitar repetidos». Antes, distingue a las personas que se llaman igual. Los nombres que ya salieron de la ruleta quedan fuera hasta que los regreses.</p>
+  <h3>Elige el número de equipos</h3>
+  <p>Para una capacitación de 30 personas con mesas de cinco, elige seis equipos. La herramienta mezcla los nombres al azar y reparte uno por grupo en cada vuelta hasta que no queda nadie. Puedes crear hasta 100 equipos.</p>
+  <h3>Conserva el primer reparto</h3>
+  <p>Descarga el CSV antes de cerrar la ventana. La primera columna indica el número del equipo y la segunda el nombre de la persona. La lista de la ruleta permanece intacta. «Volver a mezclar» genera otra distribución.</p>
+  <h3>Elige qué equipo empieza</h3>
+  <p>Después de guardar los grupos, abre la <a href="/tinmarin/ruleta-de-numeros/">ruleta de números</a>, pon el rango del uno al número de equipos y sortea el orden de participación.</p>
+</TinMarinGuia>
