@@ -177,8 +177,10 @@ export default function Rueda({ ref, slices, palette, logo, enabled, sound, seco
       <button type="button" className="tm-rueda" disabled={!enabled || !slices.length} aria-label={`Girar la ruleta con ${slices.length} participantes`}
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
         onClick={e => { if (e.detail === 0) spin(); }}>
-        <span ref={disc} className="tm-rotor" style={{ transform: `rotate(${initial}deg)` }}>
-          <Cara rotation={initial} slices={slices} palette={palette}/>
+        <span className="tm-marco-disco">
+          <span ref={disc} className="tm-rotor" style={{ transform: `rotate(${initial}deg)` }}>
+            <Cara rotation={initial} slices={slices} palette={palette}/>
+          </span>
         </span>
         {logo ? <img className="tm-logo" src={logo} alt="" draggable={false} /> : <Carita />}
         <span ref={hand} className="tm-mano"><Mano/></span>

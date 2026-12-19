@@ -125,13 +125,26 @@ async function sizing(browser) {
     assert(bounds.bottom <= height + 1, "Botón fuera de pantalla " + JSON.stringify({ width, height, ...bounds }));
   }
   await page.evaluate(() => { Element.prototype.requestFullscreen = undefined; });
-  for (const [width,height] of [[844,390],[320,568],[1366,768]]) {
+  for (const [width,height] of [[844,390],[320,568],[1366,768],[1512,949]]) {
     await page.setViewportSize({width,height});
     await click("Pantalla completa");
     await page.locator(".tm-presentando").waitFor();
     assert.equal(await page.locator(".tm-lado").isVisible(), false);
     const bounds = await page.locator(".tm-controles").boundingBox();
     assert(bounds.y + bounds.height <= height + 1, "Proyección " + JSON.stringify({width,height,...bounds}));
+    // A 45° las esquinas transparentes del disco alcanzan su máxima extensión.
+    const [straight, diagonal] = await page.locator(".tm-presentando").evaluate(app => {
+      const rotor = app.querySelector(".tm-rotor");
+      const initial = rotor.style.transform;
+      const sizes = [0, 45].map(angle => {
+        rotor.style.transform = `rotate(${angle}deg)`;
+        const { x, y } = app.querySelector(".tm-rueda").getBoundingClientRect();
+        return { x, y, width: app.scrollWidth, height: app.scrollHeight };
+      });
+      rotor.style.transform = initial;
+      return sizes;
+    });
+    assert.deepEqual(diagonal, straight, `El giro desplaza la proyección en ${width}×${height}`);
     await page.keyboard.press("Escape");
     await page.locator(".tm-presentando").waitFor({ state: "hidden" });
   }

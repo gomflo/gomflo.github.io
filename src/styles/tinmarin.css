@@ -130,7 +130,9 @@ h1, h2, h3, .tm-marca, .tm-girar { font-family: var(--display); font-weight: 800
   box-shadow: 0 8px 0 var(--fija), 0 16px 16px -8px #49341c21;
 }
 .tm-rueda:active:not(:disabled) { cursor: grabbing; }
-.tm-rotor, .tm-disco { display: block; width: 100%; height: 100%; pointer-events: none; }
+.tm-marco-disco, .tm-rotor, .tm-disco { display: block; width: 100%; height: 100%; pointer-events: none; }
+/* Las esquinas transparentes del disco giratorio no deben generar barras de desplazamiento. */
+.tm-marco-disco { overflow: clip; }
 .tm-girando .tm-rotor { will-change: transform; }
 .tm-disco text { font-family: var(--display); font-weight: 800; letter-spacing: -.025em; }
 .tm-carita, .tm-logo {
