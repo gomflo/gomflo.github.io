@@ -19,10 +19,11 @@ import {
   type CronFields,
 } from "@/lib/cron";
 import { toast } from "sonner";
-import { Copy, Clock } from "lucide-react";
+import { Copy } from "lucide-react";
+import { useEntrada } from "./tool-kit";
 
 const inputBaseClass =
-  "font-code min-h-[44px] w-full rounded-xl border border-solid border-input bg-card px-3 py-2 text-sm shadow-xs transition-[color,box-shadow] duration-200 outline-none placeholder:text-muted-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:border-ring dark:bg-input/30 dark:focus-visible:ring-ring/50";
+  "font-code w-full";
 
 const INITIAL_FIELDS: CronFields = {
   minute: "0",
@@ -72,6 +73,11 @@ export default function CronConverter() {
   const [fields, setFields] = useState<CronFields>(INITIAL_FIELDS);
   const [rawExpression, setRawExpression] = useState("0 0 * * *");
   const [explainInput, setExplainInput] = useState("");
+  const [tab, setTab] = useState("build");
+  useEntrada((texto) => {
+    setExplainInput(texto.trim());
+    setTab("explain");
+  });
 
   const cronExpression = useMemo(() => buildCron(fields), [fields]);
   const humanExplanation = useMemo(
@@ -97,13 +103,11 @@ export default function CronConverter() {
 
   return (
     <div
-      className="cron-converter grid gap-5"
-      role="region"
-      aria-label="Conversor de expresiones Cron"
+      className="tool-view grid gap-5"
     >
-      <Tabs defaultValue="build" className="w-full">
+      <Tabs value={tab} onValueChange={setTab} className="w-full">
         <TabsList
-          className="w-full sm:w-auto"
+          className="w-full sm:w-fit"
           aria-label="Modo: construir expresión o explicar expresión"
         >
           <TabsTrigger value="build" id="tab-build">
@@ -118,10 +122,8 @@ export default function CronConverter() {
           <section
             className="grid gap-6"
             aria-labelledby="cron-presets-heading"
-            data-reveal
-            style={{ animationDelay: "0ms" }}
           >
-            <h2 id="cron-presets-heading" className="text-muted-foreground text-sm font-semibold">
+            <h2 id="cron-presets-heading" className="text-muted-foreground font-semibold">
               Plantillas
             </h2>
             <Select
@@ -159,13 +161,11 @@ export default function CronConverter() {
           <section
             className="grid gap-4 pt-10"
             aria-labelledby="cron-fields-heading"
-            data-reveal
-            style={{ animationDelay: "60ms" }}
           >
-            <h2 id="cron-fields-heading" className="text-muted-foreground text-sm font-semibold">
+            <h2 id="cron-fields-heading" className="text-muted-foreground font-semibold">
               Campos (minuto hora día-mes mes día-semana)
             </h2>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
               <div className="grid gap-2">
                 <label htmlFor="cron-minute" className="text-sm font-medium">
                   Minuto
@@ -260,9 +260,7 @@ export default function CronConverter() {
           </section>
 
           <Card
-            className="mt-12 w-full "
-            data-reveal
-            style={{ animationDelay: "120ms" }}
+            className="mt-6 w-full"
           >
             <CardContent className="pt-6">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -271,7 +269,7 @@ export default function CronConverter() {
                     Expresión cron
                   </p>
                   <p
-                    className="font-code text-lg tabular-nums"
+                    className="font-code text-3xl font-semibold tabular-nums sm:text-4xl"
                     aria-live="polite"
                     aria-atomic="true"
                   >
@@ -281,9 +279,8 @@ export default function CronConverter() {
                 <CopyButton text={cronExpression} label="Copiar expresión cron" />
               </div>
               {parseCron(cronExpression) && (
-                <div className="mt-4 flex items-start gap-3 rounded-xl bg-muted p-3">
-                  <Clock className="size-5 shrink-0 text-muted-foreground" aria-hidden />
-                  <p className="text-sm leading-relaxed" aria-live="polite">
+                <div className="mt-5 border-t-2 border-border pt-5">
+                  <p className="text-2xl leading-tight font-bold text-balance" aria-live="polite">
                     {humanExplanation}
                   </p>
                 </div>
@@ -296,8 +293,6 @@ export default function CronConverter() {
           <section
             className="grid gap-4"
             aria-label="Pega una expresión cron para ver su explicación"
-            data-reveal
-            style={{ animationDelay: "0ms" }}
           >
             <label htmlFor="cron-explain-input" className="text-sm font-medium">
               Expresión cron (5 campos)
@@ -312,7 +307,7 @@ export default function CronConverter() {
               value={explainInput}
               onChange={(e) => setExplainInput(e.target.value)}
               aria-label="Expresión cron a explicar"
-              className="font-code min-w-0 resize-y text-sm"
+              className="font-code min-w-0 resize-y"
             />
             <p className="text-muted-foreground text-sm">
               Formato: minuto hora día-mes mes día-semana (ej. 0 0 * * *)
@@ -322,15 +317,13 @@ export default function CronConverter() {
           {explainInput.trim() && (
             <Card
               className=""
-              data-reveal
-              style={{ animationDelay: "80ms" }}
             >
               <CardContent className="pt-6">
                 <p className="text-muted-foreground mb-2 text-sm font-semibold">
                   Explicación
                 </p>
                 <p
-                  className="text-sm leading-relaxed"
+                  className="text-2xl leading-snug font-bold text-balance"
                   aria-live="polite"
                   aria-atomic="true"
                 >

@@ -3,7 +3,8 @@ import { ArrowUpDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { Checkbox, CopyButton, InlineError, Segmented, labelClass, textareaClass } from "./tool-kit";
+import { cn } from "@/lib/utils";
+import { Checkbox, CopyButton, InlineError, Segmented, labelClass, textareaClass, useEntrada } from "./tool-kit";
 
 type Direction = "encode" | "decode";
 
@@ -30,6 +31,11 @@ const decode = (input: string) => {
 const Base64Text = () => {
   const [input, setInput] = useState("");
   const [direction, setDirection] = useState<Direction>("encode");
+  useEntrada((texto) => {
+    setInput(texto.trim());
+    // La portada solo trae aquí lo que ya es Base64.
+    setDirection("decode");
+  });
   const [urlSafe, setUrlSafe] = useState(false);
 
   const result = useMemo(() => {
@@ -40,7 +46,7 @@ const Base64Text = () => {
     } catch {
       return {
         output: "",
-        error: "No es Base64 válido o no contiene texto UTF-8. Si es una imagen o un PDF, usa Base64 ↔ Archivo.",
+        error: "No es Base64 válido o no contiene texto UTF-8. Si es una imagen o un PDF, usa Base64 de archivo.",
       };
     }
   }, [input, direction, urlSafe]);
@@ -52,8 +58,8 @@ const Base64Text = () => {
   };
 
   return (
-    <div className="tool-view grid gap-5" role="region" aria-label="Codificar y decodificar Base64">
-      <div data-reveal className="flex flex-wrap items-center gap-x-6 gap-y-2">
+    <div className="tool-view grid gap-5">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
         <Segmented
           label="Acción"
           value={direction}
@@ -68,7 +74,7 @@ const Base64Text = () => {
         )}
       </div>
 
-      <section data-reveal style={{ animationDelay: "40ms" }} className="grid gap-3">
+      <section className="grid gap-3">
         <label htmlFor="b64-input" className={labelClass}>
           {direction === "encode" ? "Texto" : "Base64"}
         </label>
@@ -80,13 +86,13 @@ const Base64Text = () => {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           aria-invalid={Boolean(result.error)}
-          className={textareaClass}
+          className={cn("font-code", textareaClass)}
         />
         {result.error && <InlineError>{result.error}</InlineError>}
       </section>
 
       {result.output && (
-        <Card data-reveal style={{ animationDelay: "80ms" }} aria-live="polite">
+        <Card aria-live="polite">
           <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
             <CardTitle className="text-base font-semibold">
               {direction === "encode" ? "Base64" : "Texto"}

@@ -137,16 +137,12 @@ const Base64FileConverter = () => {
 
   return (
     <div
-      className="base64-converter grid gap-5"
-      role="region"
-      aria-label="Conversor Base64 y archivo"
+      className="tool-view grid gap-5"
     >
       <Tabs defaultValue="base64-to-file" className="w-full">
         <TabsList
-          className="w-full sm:w-auto"
+          className="w-full sm:w-fit"
           aria-label="Modo de conversión"
-          data-reveal
-          style={{ animationDelay: "0ms" }}
         >
           <TabsTrigger value="base64-to-file" id="tab-base64-to-file">
             Base64 a Archivo
@@ -158,15 +154,13 @@ const Base64FileConverter = () => {
 
         <TabsContent value="base64-to-file" aria-labelledby="tab-base64-to-file">
           <Card
-            data-reveal
-            style={{ animationDelay: "80ms" }}
             className="mt-6 transition-shadow duration-200 focus-within:ring-2 focus-within:ring-(--json-result-accent)/20 focus-within:ring-offset-2"
           >
             <CardContent className="pt-6 space-y-4">
               <div className="grid gap-3">
                 <label
                   htmlFor="base64-to-file-input"
-                  className="text-muted-foreground text-sm font-semibold"
+                  className="text-muted-foreground font-semibold"
                 >
                   Base64 o URL data:
                 </label>
@@ -180,7 +174,7 @@ const Base64FileConverter = () => {
                   value={base64ToFileInput}
                   onChange={handleBase64InputChange}
                   aria-label="Base64 o URL data: para convertir a archivo"
-                  className="font-code min-w-0 max-h-80 resize-y text-sm transition-[border-color,box-shadow] duration-200 focus-visible:ring-(--json-result-accent)/25"
+                  className="font-code min-w-0 max-h-80 resize-y"
                 />
               </div>
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -198,7 +192,7 @@ const Base64FileConverter = () => {
                   value={downloadFilename}
                   onChange={(e) => setDownloadFilename(e.target.value)}
                   placeholder="archivo.png"
-                  className="flex h-10 min-h-[44px] w-full max-w-xs rounded-xl border border-input bg-card px-3 py-2 text-sm shadow-xs transition-[border-color,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                  className="w-full max-w-xs"
                   aria-label="Nombre del archivo a descargar"
                 />
               </div>
@@ -216,12 +210,10 @@ const Base64FileConverter = () => {
 
         <TabsContent value="file-to-base64" aria-labelledby="tab-file-to-base64">
           <Card
-            data-reveal
-            style={{ animationDelay: "80ms" }}
             className="mt-6 transition-shadow duration-200 focus-within:ring-2 focus-within:ring-(--json-result-accent)/20 focus-within:ring-offset-2"
           >
             <CardContent className="pt-6 space-y-4">
-              <div data-reveal style={{ animationDelay: "100ms" }}>
+              <div>
                 <input
                   ref={fileInputRef}
                   id="file-to-base64-input"
@@ -235,7 +227,7 @@ const Base64FileConverter = () => {
                   tabIndex={0}
                   role="button"
                   onKeyDown={handleLabelKeyDown}
-                  className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-md border border-input bg-card px-4 py-2 text-sm font-medium ring-offset-background transition-colors duration-200 hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                  className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-full border-2 border-input bg-card px-5 py-2 font-bold ring-offset-background transition-colors duration-200 hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                   aria-label="Elegir archivo para convertir a Base64"
                 >
                   Elegir archivo
@@ -244,11 +236,9 @@ const Base64FileConverter = () => {
               {fileToBase64Result && (
                 <div
                   className="grid gap-3"
-                  data-reveal
-                  style={{ animationDelay: "120ms" }}
                   aria-live="polite"
                 >
-                  <span className="text-muted-foreground text-sm font-semibold">
+                  <span className="text-muted-foreground font-semibold">
                     Resultado Base64
                   </span>
                   <Textarea
@@ -259,7 +249,7 @@ const Base64FileConverter = () => {
                     value={fileToBase64Result}
                     readOnly
                     aria-label="Resultado Base64 del archivo"
-                    className="font-code min-w-0 max-h-80 resize-y text-sm wrap-break-word transition-[border-color,box-shadow] duration-200 focus-visible:ring-(--json-result-accent)/25"
+                    className="font-code min-w-0 max-h-80 resize-y wrap-break-word"
                   />
                   <Button
                     variant="outline"

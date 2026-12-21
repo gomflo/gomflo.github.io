@@ -2,12 +2,12 @@ import { useMemo, useState } from "react";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { LIMITES, analizarTexto, formatearDuracion } from "@/lib/contar";
-import { labelClass, textareaClass } from "./tool-kit";
+import { labelClass, textareaClass, useEntrada } from "./tool-kit";
 
 type Focus = "characters" | "words";
 
 const Stat = ({ label, value, big }: { label: string; value: string; big?: boolean }) => (
-  <div className={cn("grid content-start gap-1 rounded-2xl px-4 py-3", big ? "bg-pieza text-(--tinta-fija)" : "bg-muted/60")}>
+  <div className={cn("grid content-start gap-1 rounded-2xl px-4 py-3", big ? "bg-pieza text-(--sobre)" : "bg-muted")}>
     <dt className={cn("text-sm font-semibold", !big && "text-muted-foreground")}>{label}</dt>
     <dd className={cn("m-0 tabular-nums", big ? "text-5xl leading-none font-black [font-stretch:72%] sm:text-6xl" : "text-xl font-bold")}>{value}</dd>
   </div>
@@ -20,6 +20,7 @@ const Stat = ({ label, value, big }: { label: string; value: string; big?: boole
  */
 const CharacterCounter = ({ focus = "characters" }: { focus?: Focus }) => {
   const [input, setInput] = useState("");
+  useEntrada(setInput);
   const s = useMemo(() => analizarTexto(input), [input]);
   const n = (value: number) => value.toLocaleString("es-MX");
 
@@ -50,8 +51,8 @@ const CharacterCounter = ({ focus = "characters" }: { focus?: Focus }) => {
         ];
 
   return (
-    <div className="tool-view grid gap-5" role="region" aria-label={focus === "characters" ? "Contador de caracteres" : "Contador de palabras"}>
-      <section data-reveal className="grid gap-3">
+    <div className="tool-view grid gap-5">
+      <section className="grid gap-3">
         <label htmlFor="counter-input" className={labelClass}>
           Texto
         </label>
@@ -67,7 +68,7 @@ const CharacterCounter = ({ focus = "characters" }: { focus?: Focus }) => {
         />
       </section>
 
-      <div data-reveal style={{ animationDelay: "40ms" }} className="grid gap-3" aria-live="polite">
+      <div className="grid gap-3" aria-live="polite">
         <dl className="m-0 grid grid-cols-2 gap-3">
           {primary.map((stat) => (
             <Stat key={stat.label} {...stat} big />
@@ -81,7 +82,7 @@ const CharacterCounter = ({ focus = "characters" }: { focus?: Focus }) => {
       </div>
 
       {focus === "characters" && (
-        <section data-reveal style={{ animationDelay: "80ms" }} className="grid gap-3" aria-labelledby="counter-limits">
+        <section className="grid gap-3" aria-labelledby="counter-limits">
           <h3 id="counter-limits" className="text-lg font-bold">
             Límites de caracteres por plataforma
           </h3>
@@ -100,7 +101,7 @@ const CharacterCounter = ({ focus = "characters" }: { focus?: Focus }) => {
                     </span>
                   </div>
                   <div
-                    className="bg-muted h-1.5 overflow-hidden rounded-md"
+                    className="bg-muted h-2 overflow-hidden rounded-full"
                     role="meter"
                     aria-label={`${limite.nombre}: ${n(s.caracteres)} de ${n(limite.max)} caracteres`}
                     aria-valuemin={0}
@@ -108,7 +109,7 @@ const CharacterCounter = ({ focus = "characters" }: { focus?: Focus }) => {
                     aria-valuenow={Math.min(s.caracteres, limite.max)}
                   >
                     <div
-                      className={cn("h-full rounded-md transition-[width] duration-200", excedido ? "bg-destructive" : usado > 0.9 ? "bg-pieza" : "bg-acento")}
+                      className={cn("h-full rounded-full transition-[width] duration-200", excedido ? "bg-destructive" : usado > 0.9 ? "bg-pieza" : "bg-acento")}
                       style={{ width: `${Math.min(usado, 1) * 100}%` }}
                     />
                   </div>

@@ -31,17 +31,17 @@ const calendarios = years.map((year) => ({
 ---
 
 <div class="tool-view grid gap-8">
-  <p data-reveal class="next-holiday bg-pieza/35 m-0 rounded-2xl px-5 py-4 text-lg text-pretty" hidden data-next-holiday></p>
+  <p class="next-holiday bg-pieza m-0 rounded-3xl px-6 py-5 text-xl leading-snug font-bold text-balance text-(--sobre)" hidden data-next-holiday></p>
 
   {calendarios.map(({ year, dias }, i) => (
-    <section data-reveal style={`animation-delay:${40 + i * 40}ms`} class="grid gap-3" aria-labelledby={`feriados-${year}`}>
+    <section class="grid gap-3" aria-labelledby={`feriados-${year}`}>
       <h3 id={`feriados-${year}`} class="text-xl font-bold">
         Días feriados {year}
       </h3>
       <ol role="list" class="m-0 grid list-none gap-0 p-0">
         {dias.map((f) => (
           <li
-            class="holiday grid grid-cols-[6.5rem_1fr] items-baseline gap-x-4 gap-y-0.5 border-b border-dashed border-border py-3 sm:grid-cols-[9rem_1fr_auto]"
+            class="holiday grid grid-cols-[6.5rem_1fr] items-baseline gap-x-4 gap-y-0.5 border-b-2 border-border py-3 sm:grid-cols-[9rem_1fr_auto]"
             data-date={f.fecha}
           >
             <span class="font-semibold tabular-nums">{f.fechaLarga}</span>
@@ -64,7 +64,7 @@ const calendarios = years.map((year) => ({
     </section>
   ))}
 
-  <section data-reveal style="animation-delay:120ms" class="grid gap-2" aria-labelledby="feriados-notas">
+  <section class="grid gap-2" aria-labelledby="feriados-notas">
     <h3 id="feriados-notas" class="text-lg font-bold">Cómo leer el calendario</h3>
     <ul class="text-muted-foreground m-0 grid gap-1.5 pl-5 text-sm text-pretty">
       <li><strong class="text-foreground">Descanso obligatorio:</strong> lo marca el artículo 74 de la Ley Federal del Trabajo. Si trabajas ese día, te corresponde el salario doble además de tu sueldo.</li>
@@ -83,28 +83,30 @@ const calendarios = years.map((year) => ({
     border-radius: var(--radius);
     background: var(--muted);
     color: var(--gris);
-    font-size: 0.75rem;
+    font-size: var(--t-xs);
     font-weight: 600;
     white-space: nowrap;
   }
   .tag-strong {
-    background: color-mix(in oklab, var(--acento) 14%, transparent);
-    color: var(--acento);
-  }
-  :global(.dark) .tag-strong {
-    color: var(--foreground);
+    background: var(--crema-honda);
+    color: var(--tinta);
   }
   .tag-pieza {
     background: var(--pieza);
-    color: var(--tinta-fija);
+    color: var(--sobre);
   }
   .holiday[data-past] {
-    opacity: 0.7;
+    color: var(--gris);
+  }
+  .holiday[data-past] .tag-pieza {
+    background: var(--muted);
+    color: var(--gris);
   }
   .holiday[data-next] {
-    background: color-mix(in oklab, var(--pieza) 40%, transparent);
-    border-radius: var(--radius);
+    margin-inline: -0.75rem;
     padding-inline: 0.75rem;
+    border-radius: var(--radius);
+    background: var(--panel);
   }
 </style>
 

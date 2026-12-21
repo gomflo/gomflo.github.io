@@ -1,4 +1,4 @@
-/* Frijolito en la web (/frijolito/). Identidad de la app, sin global.css: una mesa de lotería de noche.
+/* Frijolito en la web (/frijolito/). Identidad de la app, sin base.css: una mesa de lotería de noche.
    El sistema está en ~/code/frijolito/DESIGN.md. Reglas cortas:
    - La página entera es la mesa: toma la tinta de la última carta cantada (--mesa). Antes, añil.
    - Todo lo demás es papel crema sobre ese color, sólido o translúcido. Sin bordes, sin sombras duras,

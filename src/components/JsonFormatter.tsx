@@ -2,12 +2,22 @@ import { useState, useCallback, useRef } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { useEntrada } from "./tool-kit";
 
 const JsonFormatter = () => {
   const [value, setValue] = useState("");
   const [history, setHistory] = useState<string[]>([]);
   const [isCopying, setIsCopying] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  // Lo que llega de la portada ya abre formateado, con «Deshacer» a la mano.
+  useEntrada((texto) => {
+    try {
+      setValue(JSON.stringify(JSON.parse(texto), null, 2));
+      setHistory([texto]);
+    } catch {
+      setValue(texto);
+    }
+  });
 
   const applyTransform = useCallback(
     (transformer: (parsed: unknown) => string) => {
@@ -88,18 +98,14 @@ const JsonFormatter = () => {
 
   return (
     <div
-      className="json-formatter grid gap-5"
-      role="region"
-      aria-label="Formateador JSON"
+      className="tool-view grid gap-5"
     >
       <section
         className="grid gap-3"
-        data-reveal
-        style={{ animationDelay: "0ms" }}
       >
         <label
           htmlFor="json-input"
-          className="text-muted-foreground text-sm font-semibold"
+          className="text-muted-foreground font-semibold"
         >
           JSON
         </label>
@@ -115,16 +121,14 @@ const JsonFormatter = () => {
           onChange={(e) => setValue(e.target.value)}
           aria-label="JSON"
           style={{ viewTransitionName: "json-editor" }}
-          className="font-code min-w-0 resize-y text-sm transition-[border-color,box-shadow] duration-200 focus-visible:ring-(--json-result-accent)/25"
+          className="font-code min-w-0 resize-y"
         />
       </section>
 
       <div
         className="flex flex-wrap items-center gap-2"
-        data-reveal
         role="group"
         aria-label="Acciones"
-        style={{ animationDelay: "80ms" }}
       >
         <Button
           onClick={handleFormat}

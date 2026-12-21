@@ -3,7 +3,8 @@ import { ArrowUpDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { CopyButton, InlineError, ResultRow, Segmented, labelClass, textareaClass } from "./tool-kit";
+import { cn } from "@/lib/utils";
+import { CopyButton, InlineError, ResultRow, Segmented, labelClass, textareaClass, useEntrada } from "./tool-kit";
 
 type Direction = "encode" | "decode";
 type Scope = "component" | "full";
@@ -38,6 +39,10 @@ const parseUrl = (text: string): URL | null => {
 const UrlEncoder = () => {
   const [input, setInput] = useState("");
   const [direction, setDirection] = useState<Direction>("encode");
+  useEntrada((texto) => {
+    setInput(texto);
+    if (!/^https?:/i.test(texto) && /%[0-9a-f]{2}/i.test(texto)) setDirection("decode");
+  });
   const [scope, setScope] = useState<Scope>("component");
 
   const result = useMemo(() => {
@@ -62,8 +67,8 @@ const UrlEncoder = () => {
   };
 
   return (
-    <div className="tool-view grid gap-5" role="region" aria-label="Codificar y decodificar URL">
-      <div data-reveal className="flex flex-wrap gap-3">
+    <div className="tool-view grid gap-5">
+      <div className="flex flex-wrap gap-3">
         <Segmented
           label="Acción"
           value={direction}
@@ -84,7 +89,7 @@ const UrlEncoder = () => {
         />
       </div>
 
-      <section data-reveal style={{ animationDelay: "40ms" }} className="grid gap-3">
+      <section className="grid gap-3">
         <label htmlFor="url-input" className={labelClass}>
           {direction === "encode" ? "Texto o URL a codificar" : "Texto codificado"}
         </label>
@@ -96,7 +101,7 @@ const UrlEncoder = () => {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           aria-invalid={Boolean(result.error)}
-          className={textareaClass}
+          className={cn("font-code", textareaClass)}
         />
         <p className="text-muted-foreground text-sm">
           {scope === "component"
@@ -107,7 +112,7 @@ const UrlEncoder = () => {
       </section>
 
       {result.output && (
-        <Card data-reveal style={{ animationDelay: "80ms" }} aria-live="polite">
+        <Card aria-live="polite">
           <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
             <CardTitle className="text-base font-semibold">
               {direction === "encode" ? "Texto codificado" : "Texto decodificado"}
@@ -127,7 +132,7 @@ const UrlEncoder = () => {
       )}
 
       {url && (
-        <section data-reveal style={{ animationDelay: "120ms" }} className="grid gap-3" aria-labelledby="url-parts-heading">
+        <section className="grid gap-3" aria-labelledby="url-parts-heading">
           <h3 id="url-parts-heading" className="text-lg font-bold">
             Partes de la URL
           </h3>

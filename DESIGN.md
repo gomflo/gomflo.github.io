@@ -1,144 +1,84 @@
-# Diseño de gomflo.dev
+# Diseño de gomflo.dev: La red
 
-## Teclas
+Las herramientas son estaciones y las categorías son líneas, como en un plano del Metro. La portada es
+el transbordo: un campo donde se cruzan las cinco. Se pega algo, la red reconoce qué es y contesta ahí
+mismo. Todo lo demás (herramienta, app, guía) es un tramo de una línea.
 
-El inicio da acceso directo a las herramientas. Cada tecla de la ilustración es un botón que
-filtra el catálogo por categoría. La búsqueda combina palabras y categorías, acepta texto sin
-acentos y se activa con `/`. En pantallas pequeñas, un selector nativo sustituye la fila de filtros.
+La metáfora vive en la forma, no en el texto. La interfaz nunca dice «estación», «transbordo» ni «andén»:
+dice «Más de texto», «Pega algo y listo».
 
-- La cuadrícula muestra el nombre, el icono y la descripción. La vista de lista añade el campo
-  de prueba y una muestra por herramienta. El enlace `/#prueba` abre esa vista.
-- El buscador y el texto de prueba se procesan en el navegador. Al volver con Atrás se recuperan
-  de la memoria de la página. Ninguno de los dos se guarda en la URL.
-- La portada y las herramientas usan DM Sans, con DM Mono para código y resultados. El fondo
-  es gris claro o grafito. El azul identifica las acciones y el foco. Cada categoría tiene un par
-  de colores para el fondo del icono y su trazo en `src/styles/global.css`.
-- Las cinco teclas son renders WebP transparentes en `public/img/teclas/`. Las páginas de
-  herramienta reutilizan la tecla de su categoría. El icono propio de cada herramienta se
-  mantiene en la ruta de navegación y en las herramientas relacionadas.
+Cubre todo lo que usa `Layout.astro`. `/android/`, `/frijolito/`, `/tinmarin/` y `/partidos-de-hoy/`
+tienen identidad propia.
 
-## Mantenimiento
+## Color
 
-El orden de las tarjetas y de los datos estructurados sale de `catalogo` en `src/lib/tools.ts`.
-Al añadir una herramienta, registra su icono en `src/components/Piezas.astro`, su muestra en
-`src/motion/piezas.ts` y su dibujo en `src/components/brand/Motif.astro`. Para una nueva categoría
-también hacen falta un filtro, una tecla y su posición en `src/pages/index.astro`.
+El color es información: siempre dice de qué línea se trata. No se usa de adorno.
 
-Usa `npm run build` antes de regenerar las imágenes para compartir. Con `npm run og -- inicio`
-se genera solo la portada.
+| Línea | Color | Encima |
+|---|---|---|
+| Texto | `#e5007d` | blanco |
+| Código y datos | `#0a5bd6` | blanco |
+| Generadores | `#f05a00` | blanco |
+| México | `#00874a` | blanco |
+| Conversores | `#ffc20e` | tinta |
 
----
+- `[data-cat]` fija `--pieza` (el color), `--sobre` (lo que se lee encima) y `--acento` (el mismo color,
+  ajustado para texto: contraste de 4.5:1 en claro y en oscuro). Texto de color, siempre con `--acento`.
+- Blanco sobre naranja da 3.4:1: solo para pictogramas y texto grande o en negritas de 18.66 px o más.
+- Fondo blanco de día, `#0f1013` de noche. Las líneas conservan su color de noche.
+- Cada página de app fija su color con la propiedad `color` de `AppLayout`.
+- Sin degradados, sin sombras, sin brillos.
 
-# Archivo del diseño anterior
+## Letra
 
-Las siguientes notas documentan la etapa Bloques y sus decisiones originales.
+Gabarito variable (400 a 900, un solo archivo de 34 KB). Títulos a 800 u 850, `letter-spacing` de -0.03em
+como máximo. El código usa la monoespaciada del sistema. `Gabarito respaldo` es Arial con las medidas de
+Gabarito: al cambiar de fuente casi nada se mueve. Escala: `--t-xl`, `--t-l`, `--t-m`, `--t-body`, `--t-s`, `--t-xs`.
 
-## Brief
+## La vía
 
-- **Sujeto:** gomflo.dev, el sitio de Víctor Hugo Gómez Flores: 24 herramientas pequeñas en
-  español (texto, código, generadores, dinero y plazos en México, conversores), dos páginas
-  satélite y tres apps para Mac (Susurro, Destello, Brinco).
-- **Audiencia:** gente que llega de un buscador con una tarea ("validar CLABE", "formatear
-  JSON") y desarrolladores que vuelven. Hablan español de México.
-- **Trabajo del sitio:** que la tarea se resuelva en segundos y que el visitante recuerde dónde
-  fue. La herramienta siempre va arriba del pliegue.
-- **Restricciones:** Astro 5 + React 19 + Tailwind 4, estático en GitHub Pages, tema claro y
-  oscuro, `trailingSlash: 'always'`, SEO existente (títulos, descripciones, FAQ, JSON-LD).
-- **Fuera de alcance:** `/partidos-de-hoy/` (identidad propia) y las páginas estáticas de
-  `public/` (Papelito, Frijolito, Tinmarín).
+- `--via` es su ancho, `--paso` la distancia entre dos y `--tile` el lado de una estación. Cambian juntas en
+  40rem y 62rem; nada más debe fijar esas medidas a mano.
+- Las líneas dan vuelta con curvas concéntricas y no se cortan: entran por una orilla, pasan detrás de un
+  objeto o terminan en una estación.
+- **Inicio** (`index.astro`): el haz entra por la derecha, da la vuelta y baja a la cápsula. Debajo sale a la
+  izquierda y cada línea dobla hacia sus herramientas (`Linea.astro`).
+- **Tramo** (`recorrido.css`): la vía entra por la izquierda al pictograma, baja detrás del panel teñido y marca
+  un punto por sección. Termina en las demás herramientas de la línea.
 
-## Historia
+## Pictogramas
 
-La primera versión de este rediseño fue "Rótulo" (una tlapalería con la fachada pintada a mano).
-Se descartó: ni el concepto ni la paleta amarillo/rojo/azul eran lo que se buscaba. De tres
-propuestas nuevas (Instrumento, Índice nocturno, Bloques) se eligió **Bloques**.
+Uno por herramienta, en `src/components/brand/pictos.json`: retícula de 64, sólidos, `currentColor`, sin
+trazos finos. `.h` es un hueco (toma el color de la línea) y `m-*` la parte que se mueve al apuntar
+(`base.css`). Tienen que leerse a 44 px.
 
-## Tarjeta de concepto
+## Controles
 
-```
-Idea:        gomflo.dev es una caja de piezas: cada herramienta es un bloque de color
-             que ya está funcionando en miniatura antes de abrirlo.
-Firma:       La mesa de pruebas. Lo que escribes en la portada pasa en vivo por las
-             24 piezas: una lo cuenta, otra lo pasa a morse, otra saca su hash, otra
-             le asigna un color.
-Color:       El color es la categoría, en todos lados: en la caja, en la cabeza de la
-             herramienta, en sus resaltados y en el cambio de página.
-Movimiento:  Piezas que caen en su lugar con rebote, se levantan y giran un poco al
-             apuntarlas. Entre páginas, el color de la pieza que tocaste llena la
-             pantalla desde ese punto y se encoge hasta ser la cabeza de la página nueva.
-Emoción:     Curiosidad de caja de juguetes; se antoja tocar.
-Captura:     El titular en una columna sobre la mesa crema; abajo, la mesa de pruebas
-             partida en dos: tu texto en el campo oscuro y la caja respondiendo en el
-             claro; luego la lista de las 24 con su punto de color y su línea en vivo.
-```
+- Botón principal `.boton` / `Button`: cápsula de tinta que toma el color de la línea al apuntar.
+  Secundario `.boton--linea`: contorno. Altura mínima de 44 px.
+- Campos: contorno de tinta de 3 px, `--radius` grande, 16 px o más.
+- El resultado principal va en un renglón lleno del color de la línea; los demás, teñidos.
+- `.enlace`: raya del color de la línea que sube a resaltador.
+- Foco: anillo de 3 px en `--acento`.
 
-Reglas que salen del concepto:
+## Movimiento
 
-- **Todo es un bloque.** Título, mesa, categorías, piezas, apps, preguntas y pie son bloques
-  de esquinas redondas separados por el mismo hueco (`--hueco`). No hay renglones ni reglas.
-- **Tres tipos de bloque:** relleno de color (pieza), relleno oscuro (título, pie) y contorno
-  de tinta de 2 px sin relleno o en blanco (mesa, cabeza de categoría, panel de trabajo).
-- **Sin sombras ni degradados.** La profundidad la da el movimiento, no el efecto.
-- **Copy:** directo y en minúsculas donde es etiqueta. Las herramientas son "piezas" y el
-  conjunto es "la caja". Sin rayas largas en texto visible.
+- El haz se traza una sola vez, al llegar de fuera (`.llegada`).
+- Entre la red y una herramienta viaja el pictograma (transición nativa entre documentos,
+  `view-transition-name: estacion`). Al volver, regresa a su lugar.
+- Al apuntar una estación se mueve su `m-*`. En reposo no se mueve nada.
+- Con `prefers-reduced-motion` no hay animaciones.
 
-## Sistema
+## Velocidad
 
-### Paleta
+Es parte del diseño. Presupuesto en Lighthouse móvil: rendimiento de 95 o más, LCP menor a 2.5 s, CLS menor a 0.1.
 
-| Token | Claro | Oscuro | Uso |
-|---|---|---|---|
-| `--crema` | `#fbf2e1` | `#131120` | La mesa (fondo) |
-| `--panel` | `#ffffff` | `#1c1930` | Panel de trabajo, mesa de pruebas, apps |
-| `--tinta` | `#1c1a2e` | `#f8f0dd` | Texto y contornos |
-| `--bloque-oscuro` | `#1c1a2e` | `#25223b` | Título de portada, pie, 404 |
-| `--menta` | `#96e6c1` | igual | Categoría texto |
-| `--coral` | `#ff8767` | igual | Categoría código y datos |
-| `--lila` | `#b8a6ff` | igual | Categoría generadores |
-| `--sol` | `#ffcf4a` | igual | Categoría dinero y plazos en México |
-| `--cielo` | `#8ecbff` | igual | Categoría conversores |
-| `--acento` | `#4a2fd0` | `#b8a6ff` | Foco, texto de acento, controles |
+- Cada página es un documento completo: CSS en línea, una fuente precargada, sin JavaScript de navegación.
+- `speculationrules` prepara la página al apuntar. Safari y Firefox piden el documento (`sitio.ts`).
+- Las herramientas hidratan con `client:afterpaint`: React no le compite al título y lo que se escribió antes
+  de que despertara se conserva.
+- Un resultado que depende del navegador aparta su lugar desde el servidor.
 
-Sobre una pieza de color el texto siempre es `--tinta-fija` (no cambia de noche).
-`--pieza` es el color en turno: lo fija `[data-cat="<categoría>"]` y lo usan las clases
-`bg-pieza`, `.enlace`, `.btn-pieza` y los resaltados de cada herramienta.
+## Texto
 
-### Tipografía
-
-- **Bricolage Grotesque** variable (peso 200 a 800, ancho 75 a 100): titulares con `.titular`
-  (800, ancho 90 %, interletra -0.015em) y texto.
-- **DM Mono** (400 y 500): etiquetas (`.etiqueta`), código y la línea en vivo de cada pieza.
-- Escala: `--t-xl`, `--t-l`, `--t-m`, `--t-body`, `--t-s`, `--t-xs`.
-
-### Retícula y forma
-
-- `.contenedor` (máx. 82rem) y `.reticula` de 12 columnas.
-- Inicio (rediseño sobrio de octubre de 2026, con el skill `design-taste-frontend`, dirección
-  "The product performs"): el color baja la voz. Fondo crema, titular en peso medio sobre la cuarta
-  columna; la mesa de pruebas es mitad de entrada (campo oscuro) y mitad de salida (un fragmento de
-  la caja a tamaño de interfaz, `data-ui`), con el titular partido en el borde. La lista es de dos
-  extremos: punto de color de la categoría, nombre y descripción a la izquierda, línea en vivo a la
-  derecha; el buscador vive en el riel izquierdo, fijo en escritorio. Las apps son un libro mayor
-  con una vista que cruza despacio sus imágenes (`src/motion/obras.ts`). El pie es un tablero de
-  mosaicos llenos (marca en tinta, invitación en sol). Cinco tamaños: `--t-display`, `--t-titulo`,
-  `--t-destacado`, `--t-texto`, `--t-chico`; un solo radio, `--radio-sobrio`. En el inicio no hay
-  etiquetas en DM Mono: la monoespaciada queda solo para las líneas en vivo, que son `<code>`.
-- Radios: `--radio-pieza` para bloques, `--radius` (0.75rem) para controles.
-
-### Movimiento
-
-- GSAP para las entradas (`data-entra`, por lotes con IntersectionObserver) y el color entre
-  páginas (`src/engine/transition.ts`). Sin scroll suavizado ni loader.
-- Los bloques de portada entran con CSS (`.entra`, sin opacidad) para no retrasar el LCP.
-- En reposo solo se mueve el reloj de la pieza de timestamp. Las páginas de herramienta están
-  quietas: ahí se trabaja.
-- `prefers-reduced-motion`: todo visible, sin caídas, y el cambio de página es un fundido corto.
-
-## Mantenimiento
-
-- Una herramienta nueva necesita su línea en `SALIDAS` de `src/motion/piezas.ts` (qué muestra
-  la pieza con el texto de la mesa). Sin ella la línea queda vacía.
-- Una categoría nueva necesita su color en `[data-cat]` (`global.css`) y en `COLORES` de
-  `scripts/og-images.mjs`. Si no tiene 3 o 6 piezas, revisar cuántas celdas ocupa su cabeza
-  (`Piezas.astro`).
-- Tras cambiar títulos o agregar páginas: `npm run build && npm run og`.
+Español de México, directo. Sin rayas largas. Sin antetítulos sobre los encabezados.

@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { BASES, codificar, decodificar, type Base } from "@/lib/binario";
-import { CopyButton, InlineError, Segmented, labelClass, textareaClass } from "./tool-kit";
+import { cn } from "@/lib/utils";
+import { CopyButton, InlineError, Segmented, labelClass, textareaClass, useEntrada } from "./tool-kit";
 
 type Direction = "encode" | "decode";
 
@@ -20,6 +21,10 @@ const ABECEDARIO = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 const TextBinary = () => {
   const [input, setInput] = useState("Hola");
   const [direction, setDirection] = useState<Direction>("encode");
+  useEntrada((texto) => {
+    setInput(texto.trim());
+    if (/^[01\s]+$/.test(texto)) setDirection("decode");
+  });
   const [base, setBase] = useState<Base>("bin");
 
   const result = useMemo(() => {
@@ -42,8 +47,8 @@ const TextBinary = () => {
   const bytes = direction === "encode" ? new TextEncoder().encode(input).length : 0;
 
   return (
-    <div className="tool-view grid gap-5" role="region" aria-label="Traductor de texto a binario">
-      <div data-reveal className="flex flex-wrap items-center gap-x-6 gap-y-3">
+    <div className="tool-view grid gap-5">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <Segmented
           label="Acción"
           value={direction}
@@ -61,7 +66,7 @@ const TextBinary = () => {
         />
       </div>
 
-      <section data-reveal style={{ animationDelay: "40ms" }} className="grid gap-3">
+      <section className="grid gap-3">
         <label htmlFor="bin-input" className={labelClass}>
           {direction === "encode" ? "Texto" : BASES[base].nombre}
         </label>
@@ -73,13 +78,13 @@ const TextBinary = () => {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           aria-invalid={Boolean(result.error)}
-          className={textareaClass}
+          className={cn("font-code", textareaClass)}
         />
         {result.error && <InlineError>{result.error}</InlineError>}
       </section>
 
       {result.output && (
-        <Card data-reveal style={{ animationDelay: "80ms" }} aria-live="polite">
+        <Card aria-live="polite">
           <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
             <CardTitle className="text-base font-semibold">
               {direction === "encode" ? BASES[base].nombre : "Texto"}
@@ -89,23 +94,23 @@ const TextBinary = () => {
                 </span>
               )}
             </CardTitle>
-            <div className="flex gap-2">
-              <Button type="button" variant="ghost" size="sm" onClick={swap} className="min-h-[44px] cursor-pointer">
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" variant="outline" size="sm" onClick={swap} className="min-h-[44px] cursor-pointer">
                 <ArrowUpDown aria-hidden />
                 Usar como entrada
               </Button>
-              <CopyButton value={result.output} what="el resultado" />
+              <CopyButton value={result.output} what="el resultado" variant="default" />
             </div>
           </CardHeader>
           <CardContent>
-            <pre className="font-code m-0 max-h-96 overflow-auto text-sm leading-relaxed whitespace-pre-wrap break-words">
+            <pre className="font-code m-0 max-h-96 overflow-auto text-lg leading-relaxed whitespace-pre-wrap break-words">
               {result.output}
             </pre>
           </CardContent>
         </Card>
       )}
 
-      <section data-reveal style={{ animationDelay: "120ms" }} className="grid gap-3" aria-labelledby="bin-alphabet">
+      <section className="grid gap-3" aria-labelledby="bin-alphabet">
         <h3 id="bin-alphabet" className="text-lg font-bold">
           Abecedario en binario
         </h3>
@@ -115,7 +120,7 @@ const TextBinary = () => {
         </p>
         <dl className="m-0 grid grid-cols-2 gap-x-4 sm:grid-cols-3 md:grid-cols-4">
           {ABECEDARIO.map((letra) => (
-            <div key={letra} className="flex items-baseline justify-between gap-3 border-b border-dashed border-border py-1.5">
+            <div key={letra} className="flex items-baseline justify-between gap-3 border-b-2 border-border py-1.5">
               <dt className="font-semibold">{letra}</dt>
               <dd className="font-code m-0 text-sm">{codificar(letra, "bin")}</dd>
             </div>

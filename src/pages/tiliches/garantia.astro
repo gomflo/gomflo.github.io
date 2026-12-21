@@ -13,6 +13,7 @@
  * Tiliches no habla con la tienda ni promete que acepte un reclamo, y los 30 días no son ley: no lo digas.
  * La lógica y sus pruebas están en src/lib/garantia.ts (npm test).
  */
+import "@/styles/guia.css";
 import ToolLayout, { type Faq } from "../../layouts/ToolLayout.astro";
 import {
   DIAS_DEVOLUCION,
@@ -49,9 +50,6 @@ const CONCILIANET = "https://concilianet.profeco.gob.mx/Concilianet/";
 const CONCILIANET_PROVEEDORES = "https://concilianet.profeco.gob.mx/Concilianet/proveedores_que_concilian.jsp";
 const ODECO = "https://www.gob.mx/profeco/acciones-y-programas/oficinas-de-defensa-del-consumidor-en-el-pais";
 
-// Sin DM Mono en esta página (los campos y el sello van en Bricolage): son 30 KB menos antes del primer
-// pintado y unos 150 ms menos de LCP en Lighthouse móvil.
-const campoClass = inputClass.replace("font-code ", "");
 
 // El ejemplo sale con la fecha del despliegue; en el navegador se recalcula con la de hoy.
 const hoy = hoyEn();
@@ -136,7 +134,7 @@ const faq: Faq[] = [
           max="2200-12-31"
           required
           aria-describedby="gt-compra-ayuda gt-compra-error"
-          class={cn(campoClass, "gt-fecha")}
+          class={cn(inputClass, "gt-fecha")}
         />
         <p id="gt-compra-ayuda" class="gt-ayuda">Si te lo mandaron, usa el día que llegó: la ley cuenta la garantía desde la entrega.</p>
         <p id="gt-compra-error" class="gt-error" role="alert" hidden data-error="compra">Escribe una fecha completa, por ejemplo 13/11/2026.</p>
@@ -166,7 +164,7 @@ const faq: Faq[] = [
             maxlength="3"
             value="18"
             aria-describedby="gt-meses-error"
-            class={cn(campoClass, "gt-numero tabular-nums")}
+            class={cn(inputClass, "gt-numero tabular-nums")}
           />
           <p id="gt-meses-error" class="gt-error" role="alert" hidden data-error="meses">Escribe de 0 a {MAX_MESES} meses (0 si no tiene).</p>
         </div>
@@ -182,7 +180,7 @@ const faq: Faq[] = [
           maxlength="3"
           value={String(ej.dias)}
           aria-describedby="gt-dias-ayuda gt-dias-error"
-          class={cn(campoClass, "gt-numero tabular-nums")}
+          class={cn(inputClass, "gt-numero tabular-nums")}
         />
         <p id="gt-dias-ayuda" class="gt-ayuda">Lo decide cada tienda: revisa el ticket o su política. Escribe 0 si no acepta devoluciones.</p>
         <p id="gt-dias-error" class="gt-error" role="alert" hidden data-error="dias">Escribe de 0 a {MAX_DIAS} días.</p>
@@ -200,7 +198,7 @@ const faq: Faq[] = [
 
   <div slot="despues" class="guia">
     <nav class="guia__indice" aria-label="En esta guía">
-      <p class="guia__indice-titulo">En esta guía</p>
+      <p>En esta guía</p>
       <ol role="list">
         <li><a class="enlace" href="#ley">La garantía mínima</a></li>
         <li><a class="enlace" href="#guardar">Qué guardar</a></li>
@@ -211,7 +209,7 @@ const faq: Faq[] = [
     </nav>
 
     <section aria-labelledby="ley">
-      <h2 id="ley" class="titular guia__titulo">La garantía mínima legal en México</h2>
+      <h2 id="ley" class="parada">La garantía mínima legal en México</h2>
       <p>
         La garantía es el compromiso de reparar, cambiar o reembolsar un producto que falla dentro de un plazo. En México la
         regula la Ley Federal de Protección al Consumidor, en su capítulo IX, «De las garantías». El artículo 77 dice, tal cual:
@@ -231,7 +229,7 @@ const faq: Faq[] = [
         Cámara de Diputados (última reforma publicada en el DOF el 12 de diciembre de 2025).
       </p>
       <p>En palabras sencillas:</p>
-      <ul class="guia__lista">
+      <ul class="lista">
         <li>Si te ofrecen garantía, no puede durar menos de 90 días.</li>
         <li>
           Los 90 días se cuentan desde que te entregan el producto, no desde que lo pagaste. Si te lo mandaron, guarda la
@@ -263,7 +261,7 @@ const faq: Faq[] = [
       </blockquote>
       <p class="cita__fuente">Fuente: artículos 78 y 79 de la <a class="enlace" href={LFPC} rel="noopener">LFPC</a>.</p>
 
-      <h3 class="titular guia__sub">Lo que dice Profeco</h3>
+      <h3 class="guia__sub">Lo que dice Profeco</h3>
       <p>
         En la Revista del Consumidor de noviembre de 2025, en su guía para El Buen Fin, Profeco lo explica así:
       </p>
@@ -285,14 +283,14 @@ const faq: Faq[] = [
     </section>
 
     <section aria-labelledby="guardar">
-      <h2 id="guardar" class="titular guia__titulo">Qué documentos guardar</h2>
+      <h2 id="guardar" class="parada">Qué documentos guardar</h2>
       <p>
         Sin un comprobante es difícil reclamar. Profeco lo recuerda así: «el comprobante es un respaldo para hacer válida la
         garantía, solicitar reembolsos o devoluciones en los productos que se hayan comprado, así como para presentar
         reclamaciones sobre el servicio contratado» (<a class="enlace" href={PROFECO_TICKETS} rel="noopener">comunicado del 27
         de septiembre de 2025</a>). Guarda:
       </p>
-      <ul class="guia__lista">
+      <ul class="lista">
         <li><strong>El ticket</strong> o la nota de compra. El de papel térmico se borra con el tiempo: tómale una foto el mismo día.</li>
         <li><strong>La póliza de garantía</strong>, con el sello de la tienda y la fecha. Si no te la dieron, pídela al recibir el producto.</li>
         <li><strong>La factura</strong>, si la pediste: el PDF y el XML.</li>
@@ -309,7 +307,7 @@ const faq: Faq[] = [
     </section>
 
     <section aria-labelledby="devolucion">
-      <h2 id="devolucion" class="titular guia__titulo">Devolver algo no es un derecho general</h2>
+      <h2 id="devolucion" class="parada">Devolver algo no es un derecho general</h2>
       <p>
         Devolver algo porque no te gustó, no te quedó o cambiaste de opinión depende de la <strong>política de cada tienda</strong>.
         Hay tiendas que dan 30 días, otras más, otras menos y otras ninguno, y casi todas piden el ticket y el producto
@@ -361,13 +359,13 @@ const faq: Faq[] = [
     </section>
 
     <section aria-labelledby="buen-fin">
-      <h2 id="buen-fin" class="titular guia__titulo">Qué hacer en El Buen Fin 2026</h2>
+      <h2 id="buen-fin" class="parada">Qué hacer en El Buen Fin 2026</h2>
       <p>
         El Buen Fin 2026 es del viernes 13 al martes 17 de noviembre, según su <a class="enlace" href={BUEN_FIN} rel="noopener">sitio
         oficial</a>. Profeco participa en la campaña y para la edición de 2025 recomendó, en su
         <a class="enlace" href={PROFECO_BUEN_FIN} rel="noopener">comunicado del 9 de noviembre</a>:
       </p>
-      <ul class="guia__lista">
+      <ul class="lista">
         <li>
           Comparar precios. Profeco publica los de miles de productos en el
           <a class="enlace" href={QQP_BUEN_FIN} rel="noopener">Quién es Quién en los Precios del Buen Fin</a>.
@@ -396,8 +394,8 @@ const faq: Faq[] = [
     </section>
 
     <section aria-labelledby="reclamar">
-      <h2 id="reclamar" class="titular guia__titulo">Cómo reclamar una garantía</h2>
-      <ol class="guia__pasos">
+      <h2 id="reclamar" class="parada">Cómo reclamar una garantía</h2>
+      <ol class="lista">
         <li>
           <strong>Lee la póliza.</strong> Dice qué cubre, hasta cuándo y dónde se hace válida: en la tienda donde compraste o en
           los centros de servicio que señale.
@@ -438,14 +436,15 @@ const faq: Faq[] = [
     </section>
 
     <section class="puente" aria-labelledby="tiliches-heading">
-      <h2 id="tiliches-heading" class="titular puente__titulo">El ticket y la garantía de cada compra, en un solo lugar</h2>
-      <p class="puente__texto">
+      <img src="/img/android/tiliches/icono-160.webp" width="160" height="160" alt="" loading="lazy" decoding="async" />
+      <h2 id="tiliches-heading">El ticket y la garantía de cada compra, en un solo lugar</h2>
+      <p>
         <strong>Tiliches</strong> es una app para Android que guarda lo que compras con la foto del ticket, la garantía y el
         número de serie. Te avisa 30 y 7 días antes de que venza una garantía, y 3 días antes del último día para devolver
         algo. Cuando algo falla, arma la nota para reclamar con la fecha de compra, la tienda, el precio, la serie y hasta
         cuándo cubre la garantía, más la lista de qué llevar.
       </p>
-      <p class="puente__texto">
+      <p>
         Tiliches no habla con la tienda ni puede saber si te aceptarán el reclamo: eso depende de cada tienda y fabricante.
         Los plazos los anotas tú, como en esta calculadora. Sin cuenta, sin anuncios y sin analítica: todo se queda en tu
         teléfono. Tiliches Pro es un solo pago.
@@ -453,7 +452,7 @@ const faq: Faq[] = [
       {
         TILICHES_EN_PLAY ? (
           <a
-            class="puente__boton"
+            class="boton"
             href={tilichesPlay("garantia")}
             rel="noopener"
             data-umami-event="play-tiliches"
@@ -462,10 +461,10 @@ const faq: Faq[] = [
             Bájala en Google Play
           </a>
         ) : (
-          <p class="puente__estado">Muy pronto en Google Play.</p>
+          <strong>Muy pronto en Google Play.</strong>
         )
       }
-      <a class="enlace puente__mas" href="/tiliches/">Qué hace Tiliches</a>
+      <a class="enlace" href="/tiliches/">Qué hace Tiliches</a>
     </section>
   </div>
 </ToolLayout>
@@ -585,8 +584,7 @@ const faq: Faq[] = [
     recalcular();
   }
 
-  // Con ClientRouter los scripts del bundle corren una vez: astro:page-load corre en cada visita.
-  document.addEventListener("astro:page-load", iniciar);
+  iniciar();
 </script>
 
 <style>
@@ -689,11 +687,12 @@ const faq: Faq[] = [
   .gt-chip span {
     display: inline-grid;
     place-items: center;
-    min-width: 2.75rem;
-    min-height: 44px;
-    padding: 0 0.625rem;
+    min-width: 3.25rem;
+    min-height: 2.75rem;
+    padding: 0 0.9rem;
     border: 2px solid var(--tinta);
-    border-radius: 0.875rem;
+    border-radius: 9rem;
+    background: var(--panel);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     transition:
@@ -733,7 +732,7 @@ const faq: Faq[] = [
   }
   .gt-plazo[data-plazo="devolucion"] {
     background: var(--pieza);
-    color: var(--tinta-fija);
+    color: var(--sobre);
   }
   .gt-plazo p {
     margin: 0;
@@ -764,9 +763,9 @@ const faq: Faq[] = [
   }
   .gt-plazo[data-sello="vencido"] .gt-sello,
   .gt-plazo[data-sello="hoy"] .gt-sello {
-    background: var(--coral);
+    background: var(--linea-conversores);
     color: var(--tinta-fija);
-    border-color: var(--coral);
+    border-color: var(--linea-conversores);
   }
 
   .gt-plazo__fecha {
@@ -787,8 +786,7 @@ const faq: Faq[] = [
     font-weight: 800;
   }
   .gt-plazo__nota {
-    font-size: 0.875rem;
-    opacity: 0.85;
+    font-size: var(--t-s);
   }
 
   .gt-aviso {
@@ -810,150 +808,5 @@ const faq: Faq[] = [
     color: var(--gris);
     font-size: var(--t-s);
     line-height: 1.5;
-  }
-
-  /* ---------- La guía ---------- */
-
-  .guia {
-    display: grid;
-    gap: clamp(2.25rem, 5vw, 3.25rem);
-    margin-top: clamp(3rem, 7vw, 5rem);
-  }
-
-  .guia p,
-  .guia li {
-    max-width: 66ch;
-    line-height: 1.55;
-  }
-
-  .guia > section > p {
-    margin: 0 0 0.75rem;
-  }
-
-  .guia__indice {
-    display: grid;
-    gap: 0.5rem;
-    padding: 1rem 1.25rem;
-    border: 2px solid var(--tinta);
-    border-radius: var(--radio-pieza);
-  }
-  .guia__indice p {
-    margin: 0;
-  }
-  .guia__indice-titulo {
-    font-size: var(--t-s);
-    font-weight: 700;
-  }
-  .guia__indice ol {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1.25rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .guia__indice a {
-    display: inline-block;
-    padding-block: 0.6rem;
-    font-weight: 700;
-  }
-
-  .guia__titulo {
-    margin: 0 0 0.9rem;
-    font-size: clamp(1.375rem, 1.15rem + 0.9vw, 1.875rem);
-    line-height: 1.05;
-    scroll-margin-top: 1rem;
-  }
-
-  .guia__sub {
-    margin: 1.75rem 0 0.6rem;
-    font-size: 1.25rem;
-    line-height: 1.1;
-  }
-
-  .guia__pasos,
-  .guia__lista {
-    display: grid;
-    gap: 0.4rem;
-    margin: 0 0 0.75rem;
-    padding-left: 1.4rem;
-    list-style: decimal;
-  }
-  .guia__lista {
-    list-style: disc;
-  }
-
-  .cita {
-    display: grid;
-    gap: 0.75rem;
-    margin: 0 0 0.5rem;
-    padding: 1rem 1.25rem;
-    background: var(--crema-honda);
-    border-left: 4px solid var(--tinta);
-    border-radius: 0 1rem 1rem 0;
-  }
-  .cita p {
-    margin: 0;
-  }
-
-  .guia .cita__fuente {
-    margin-bottom: 1.25rem;
-    color: var(--gris);
-    font-size: var(--t-s);
-  }
-
-  .guia .guia__aviso {
-    margin: 1.25rem 0 0;
-    padding: 0.875rem 1.125rem;
-    border: 2px solid var(--tinta);
-    border-radius: 1rem;
-    font-size: var(--t-s);
-  }
-
-  /* El puente a la app: un bloque oscuro, como el de las apps del inicio. */
-  .puente {
-    display: grid;
-    gap: 0.875rem;
-    justify-items: start;
-    padding: clamp(1.125rem, 2.5vw, 1.75rem);
-    background: var(--bloque-oscuro);
-    color: var(--crema-fija);
-    border-radius: var(--radio-pieza);
-  }
-
-  .puente__titulo {
-    margin: 0;
-    font-size: clamp(1.375rem, 1.15rem + 0.9vw, 1.875rem);
-    line-height: 1.05;
-  }
-
-  .guia .puente__texto {
-    margin: 0;
-  }
-
-  .puente__estado {
-    margin: 0;
-    font-weight: 700;
-  }
-
-  .puente__boton {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 0 1.25rem;
-    background: var(--pieza);
-    color: var(--tinta-fija);
-    font-weight: 700;
-    text-decoration: none;
-    border-radius: 0.875rem;
-  }
-
-  .puente__mas {
-    font-weight: 700;
-  }
-  @media (hover: hover) {
-    .puente__mas:hover {
-      color: var(--tinta-fija);
-    }
   }
 </style>

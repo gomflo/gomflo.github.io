@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
-import { aFecha, aIso, contarDias, feriadosDe, sumarHabiles } from "@/lib/dias-habiles";
-import { Checkbox, InlineError, ResultRow, inputClass, labelClass } from "./tool-kit";
+import { aFecha, leerFecha, aIso, contarDias, feriadosDe, sumarHabiles } from "@/lib/dias-habiles";
+import { Checkbox, InlineError, ResultRow, inputClass, labelClass, useEntrada } from "./tool-kit";
 
 const fullDate = (d: Date) =>
   d.toLocaleDateString("es-MX", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" });
@@ -18,22 +18,33 @@ const todayIso = () => {
 
 const plural = (n: number, one: string, many: string) => `${n.toLocaleString("es-MX")} ${Math.abs(n) === 1 ? one : many}`;
 
-const BusinessDays = () => {
-  const [start, setStart] = useState("");
-  const [end, setEnd] = useState("");
-  const [addFrom, setAddFrom] = useState("");
+const enUnMes = (iso: string) => aIso(new Date(aFecha(iso)!.getTime() + 30 * 86_400_000));
+
+const BusinessDays = ({ hoy }: { hoy: string }) => {
+  const [start, setStart] = useState(hoy);
+  const [end, setEnd] = useState(() => enUnMes(hoy));
+  const [addFrom, setAddFrom] = useState(hoy);
   const [addDays, setAddDays] = useState("15");
   const [bancario, setBancario] = useState(false);
   const [incluirInicio, setIncluirInicio] = useState(false);
 
-  // Las fechas por omisión dependen del reloj del visitante, no del build.
+  // La página sale calculada con el día del build; el reloj del visitante manda.
   useEffect(() => {
     const today = todayIso();
-    const inAMonth = new Date(aFecha(today)!.getTime() + 30 * 86_400_000);
     setStart(today);
-    setEnd(aIso(inAMonth));
+    setEnd(enUnMes(today));
     setAddFrom(today);
   }, []);
+
+  useEntrada((texto) => {
+    const fecha = leerFecha(texto.trim());
+    if (!fecha) return;
+    // Una fecha pasada es el inicio y hoy el final.
+    if (aIso(fecha) < todayIso()) {
+      setStart(aIso(fecha));
+      setEnd(todayIso());
+    } else setEnd(aIso(fecha));
+  });
 
   const range = useMemo(() => {
     const a = aFecha(start);
@@ -61,8 +72,8 @@ const BusinessDays = () => {
   const holidays = useMemo(() => feriadosDe(year, true), [year]);
 
   return (
-    <div className="tool-view grid gap-6" role="region" aria-label="Calculadora de días hábiles">
-      <div data-reveal>
+    <div className="tool-view grid gap-6">
+      <div>
         <Checkbox
           label="Usar el calendario bancario"
           hint="suma Semana Santa, 2 nov y 12 dic"
@@ -71,7 +82,7 @@ const BusinessDays = () => {
         />
       </div>
 
-      <section data-reveal style={{ animationDelay: "40ms" }} className="grid gap-3" aria-labelledby="days-between">
+      <section className="grid gap-3" aria-labelledby="days-between">
         <h3 id="days-between" className="text-lg font-bold">
           Días entre dos fechas
         </h3>
@@ -123,7 +134,7 @@ const BusinessDays = () => {
         )}
       </section>
 
-      <section data-reveal style={{ animationDelay: "80ms" }} className="grid gap-3" aria-labelledby="days-add">
+      <section className="grid gap-3" aria-labelledby="days-add">
         <h3 id="days-add" className="text-lg font-bold">
           ¿Cuándo vence un plazo?
         </h3>
@@ -162,13 +173,13 @@ const BusinessDays = () => {
         )}
       </section>
 
-      <section data-reveal style={{ animationDelay: "120ms" }} className="grid gap-3" aria-labelledby="holidays">
+      <section className="grid gap-3" aria-labelledby="holidays">
         <h3 id="holidays" className="text-lg font-bold">
           Días feriados {year} en México
         </h3>
         <ul role="list" className="m-0 grid list-none gap-0 p-0 sm:grid-cols-2 sm:gap-x-6">
           {holidays.map((f) => (
-            <li key={f.fecha} className="flex items-baseline justify-between gap-3 border-b border-dashed border-border py-2 text-sm">
+            <li key={f.fecha} className="flex items-baseline justify-between gap-3 border-b-2 border-border py-2 text-sm">
               <span>
                 {f.nombre}
                 {f.bancario && <span className="text-muted-foreground ml-1.5 text-xs">bancario</span>}

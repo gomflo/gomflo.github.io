@@ -5,12 +5,32 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { ALFABETO, aMorse, deMorse, pareceMorse, secuencia } from "@/lib/morse";
-import { CopyButton, Segmented, labelClass, textareaClass } from "./tool-kit";
+import { cn } from "@/lib/utils";
+import { CopyButton, Segmented, labelClass, textareaClass, useEntrada } from "./tool-kit";
 
 type Speed = "10" | "15" | "20";
 
+/** Puntos y rayas dibujados; el texto queda para copiar y para lectores de pantalla. */
+const Signos = ({ codigo, className }: { codigo: string; className?: string }) => (
+  <span className={cn("inline-flex flex-wrap items-center gap-x-[0.9em] gap-y-[0.6em]", className)}>
+    <span className="sr-only">{codigo}</span>
+    {codigo.split(" ").map((letra, i) => (
+      <span key={i} aria-hidden className="inline-flex h-[1em] items-center gap-[0.28em]">
+        {letra === "/" ? (
+          <span className="w-[0.6em]" />
+        ) : (
+          [...letra].map((signo, j) => (
+            <span key={j} className={cn("h-[0.42em] rounded-full bg-current", signo === "." ? "w-[0.42em]" : "w-[1.26em]")} />
+          ))
+        )}
+      </span>
+    ))}
+  </span>
+);
+
 const MorseCode = () => {
   const [input, setInput] = useState("SOS");
+  useEntrada(setInput);
   const [speed, setSpeed] = useState<Speed>("15");
   const [playing, setPlaying] = useState(false);
   const ctxRef = useRef<AudioContext | null>(null);
@@ -71,8 +91,8 @@ const MorseCode = () => {
   }, [morse, speed, stop]);
 
   return (
-    <div className="tool-view grid gap-5" role="region" aria-label="Traductor de código morse">
-      <section data-reveal className="grid gap-3">
+    <div className="tool-view grid gap-5">
+      <section className="grid gap-3">
         <label htmlFor="morse-input" className={labelClass}>
           Texto o código morse
         </label>
@@ -84,7 +104,7 @@ const MorseCode = () => {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           aria-describedby="morse-hint"
-          className={textareaClass}
+          className={cn("font-code", textareaClass)}
         />
         <p id="morse-hint" className="text-muted-foreground m-0 text-sm">
           {input.trim()
@@ -97,7 +117,7 @@ const MorseCode = () => {
       </section>
 
       {result && (
-        <Card data-reveal style={{ animationDelay: "40ms" }} aria-live="polite">
+        <Card aria-live="polite">
           <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
             <CardTitle className="text-base font-semibold">{isMorse ? "Texto" : "Código morse"}</CardTitle>
             <div className="flex flex-wrap items-center gap-2">
@@ -117,7 +137,13 @@ const MorseCode = () => {
             </div>
           </CardHeader>
           <CardContent className="grid gap-3">
-            <p className="font-code m-0 text-xl leading-relaxed break-words whitespace-pre-wrap">{result.salida || "—"}</p>
+            {isMorse || !result.salida ? (
+              <p className="m-0 text-3xl leading-snug font-bold break-words whitespace-pre-wrap">{result.salida || "—"}</p>
+            ) : (
+              <p className="m-0 max-h-96 overflow-auto text-3xl sm:text-4xl">
+                <Signos codigo={result.salida} />
+              </p>
+            )}
             {result.omitidos.length > 0 && (
               <p className="text-muted-foreground m-0 text-sm">
                 Sin equivalente, se omitieron:{" "}
@@ -128,7 +154,7 @@ const MorseCode = () => {
         </Card>
       )}
 
-      <div data-reveal style={{ animationDelay: "80ms" }} className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <span className={labelClass} aria-hidden>
           Velocidad
         </span>
@@ -144,15 +170,15 @@ const MorseCode = () => {
         />
       </div>
 
-      <section data-reveal style={{ animationDelay: "120ms" }} className="grid gap-3" aria-labelledby="morse-alphabet">
+      <section className="grid gap-3" aria-labelledby="morse-alphabet">
         <h3 id="morse-alphabet" className="text-lg font-bold">
           Alfabeto morse
         </h3>
         <dl className="m-0 grid grid-cols-2 gap-x-4 sm:grid-cols-3 md:grid-cols-4">
           {ALFABETO.map(([letra, codigo]) => (
-            <div key={letra} className="flex items-baseline justify-between gap-3 border-b border-dashed border-border py-1.5">
-              <dt className="font-semibold">{letra}</dt>
-              <dd className="font-code m-0 text-sm tracking-widest">{codigo}</dd>
+            <div key={letra} className="flex items-center justify-between gap-3 border-b-2 border-border py-2">
+              <dt className="text-lg font-bold">{letra}</dt>
+              <dd className="m-0"><Signos codigo={codigo} /></dd>
             </div>
           ))}
         </dl>

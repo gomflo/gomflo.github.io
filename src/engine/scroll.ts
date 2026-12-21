@@ -8,11 +8,9 @@ gsap.registerPlugin(ScrollTrigger);
 export type ScrollState = { y: number; velocity: number; progress: number };
 const state: ScrollState = { y: 0, velocity: 0, progress: 0 };
 const listeners = new Set<(s: ScrollState) => void>();
-let feed: ScrollTrigger | null = null;
 
 export function initScroll() {
-  if (feed) return;
-  feed = ScrollTrigger.create({
+  ScrollTrigger.create({
     start: 0,
     end: "max",
     onUpdate(self) {
@@ -26,11 +24,4 @@ export function initScroll() {
 
 export const onScroll = (fn: (s: ScrollState) => void) => {
   listeners.add(fn);
-  return () => listeners.delete(fn);
 };
-export const scrollState = () => state;
-export function resetScroll() {
-  scrollTo(0, 0);
-  state.y = 0;
-  state.velocity = 0;
-}

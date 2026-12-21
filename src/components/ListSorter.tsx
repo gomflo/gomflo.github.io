@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useEntrada } from "./tool-kit";
 
 type SortDirection = "asc" | "desc";
 
@@ -19,6 +20,7 @@ const sortLines = (text: string, direction: SortDirection): string => {
 
 const ListSorter = () => {
   const [input, setInput] = useState("");
+  useEntrada(setInput);
   const [direction, setDirection] = useState<SortDirection>("asc");
   const [isCopying, setIsCopying] = useState(false);
 
@@ -55,18 +57,14 @@ const ListSorter = () => {
 
   return (
     <div
-      className="list-sorter grid gap-5"
-      role="region"
-      aria-label="Ordenador de lista"
+      className="tool-view grid gap-5"
     >
       <section
         className="grid gap-3"
-        data-reveal
-        style={{ animationDelay: "0ms" }}
       >
         <label
           htmlFor="list-sorter-input"
-          className="text-muted-foreground text-sm font-semibold"
+          className="text-muted-foreground font-semibold"
         >
           Lista (un elemento por línea)
         </label>
@@ -80,16 +78,14 @@ const ListSorter = () => {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           aria-label="Lista de entrada, un elemento por línea"
-          className="font-code min-w-0 resize-y text-sm transition-[border-color,box-shadow] duration-200 focus-visible:ring-(--json-result-accent)/25"
+          className="min-w-0 resize-y"
         />
       </section>
 
       <div
         className="flex flex-wrap gap-2"
-        data-reveal
         role="group"
         aria-label="Dirección de orden"
-        style={{ animationDelay: "80ms" }}
       >
         <Button
           type="button"
@@ -117,8 +113,6 @@ const ListSorter = () => {
 
       {output ? (
         <Card
-          data-reveal
-          style={{ animationDelay: "120ms" }}
           className="grid gap-3 transition-shadow duration-200 focus-within:ring-2 focus-within:ring-(--json-result-accent)/20 focus-within:ring-offset-2"
           aria-live="polite"
           aria-label="Lista ordenada"
@@ -144,11 +138,11 @@ const ListSorter = () => {
               tabIndex={0}
               aria-labelledby="list-sorter-result-label"
               aria-label="Resultado. Enter o espacio para seleccionar todo"
-              className="min-h-12 w-full cursor-text select-all rounded-md border border-transparent px-1 py-0.5 transition-shadow duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--json-result-accent)/30 focus-visible:ring-offset-2"
+              className="min-h-12 w-full cursor-text select-all"
               onKeyDown={handleResultKeyDown}
             >
               <pre className="m-0 overflow-auto">
-                <code className="font-code text-sm whitespace-pre-wrap wrap-break-word">
+                <code className="font-sans text-lg whitespace-pre-wrap wrap-break-word">
                   {output}
                 </code>
               </pre>

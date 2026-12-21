@@ -9,6 +9,8 @@ type Source = "text" | "file";
 type Algorithm = "MD5" | "SHA-1" | "SHA-256" | "SHA-384" | "SHA-512";
 
 const ALGORITHMS: Algorithm[] = ["MD5", "SHA-1", "SHA-256", "SHA-384", "SHA-512"];
+// Dígitos de cada uno: apartan su lugar mientras se calculan.
+const LARGO: Record<Algorithm, number> = { MD5: 32, "SHA-1": 40, "SHA-256": 64, "SHA-384": 96, "SHA-512": 128 };
 
 const digest = async (bytes: Uint8Array<ArrayBuffer>): Promise<Record<Algorithm, string>> => {
   const sha = await Promise.all(
@@ -76,8 +78,8 @@ const HashGenerator = () => {
   );
 
   return (
-    <div className="tool-view grid gap-5" role="region" aria-label="Generador de hash">
-      <div data-reveal className="flex flex-wrap items-center gap-x-6 gap-y-2">
+    <div className="tool-view grid gap-5">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
         <Segmented
           label="Origen"
           value={source}
@@ -90,7 +92,7 @@ const HashGenerator = () => {
         <Checkbox label="Mayúsculas" checked={uppercase} onChange={setUppercase} />
       </div>
 
-      <section data-reveal style={{ animationDelay: "40ms" }} className="grid gap-3">
+      <section className="grid gap-3">
         {source === "text" ? (
           <>
             <label htmlFor="hash-input" className={labelClass}>
@@ -111,7 +113,7 @@ const HashGenerator = () => {
             <span className={labelClass}>Archivo</span>
             <label
               htmlFor="hash-file"
-              className="focus-within:ring-ring/50 flex min-h-28 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-input bg-card px-4 py-6 text-center transition-colors duration-200 focus-within:ring-[3px] hover:border-primary"
+              className="focus-within:ring-ring/50 flex min-h-28 cursor-pointer flex-col items-center justify-center gap-2 rounded-3xl border-3 border-dashed border-input bg-card px-4 py-6 text-center transition-colors duration-200 focus-within:ring-[3px] hover:border-primary"
             >
               <Upload aria-hidden className="text-primary size-6" />
               <span className="text-sm font-semibold">
@@ -134,17 +136,16 @@ const HashGenerator = () => {
       </section>
 
       <section
-        data-reveal
-        style={{ animationDelay: "80ms" }}
         className={cn("grid gap-1 transition-opacity duration-200", busy && "opacity-50")}
         aria-live="polite"
         aria-busy={busy}
         aria-label="Hashes"
       >
         {ALGORITHMS.map((alg) => {
-          const value = hashes?.[alg] ?? "";
+          const value = hashes?.[alg] ?? (source === "text" ? "·".repeat(LARGO[alg]) : "");
           return (
             <ResultRow
+              codigo
               key={alg}
               label={alg}
               value={uppercase ? value.toUpperCase() : value}
@@ -155,7 +156,7 @@ const HashGenerator = () => {
         })}
       </section>
 
-      <section data-reveal style={{ animationDelay: "120ms" }} className="grid gap-2">
+      <section className="grid gap-2">
         <label htmlFor="hash-expected" className={labelClass}>
           Verificar contra un hash conocido
         </label>

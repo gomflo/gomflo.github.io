@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
-import { Checkbox, CopyButton, InlineError, ResultRow, inputClass, labelClass } from "./tool-kit";
+import { Checkbox, CopyButton, InlineError, ResultRow, inputClass, labelClass, useEntrada } from "./tool-kit";
 
 type Unit = "s" | "ms" | "µs" | "ns";
 
@@ -74,6 +74,8 @@ const UnixTimestamp = () => {
     return () => window.clearInterval(id);
   }, []);
 
+  useEntrada(setTsInput);
+
   const parsed = useMemo(() => readTimestamp(tsInput), [tsInput]);
   const fromDate = useMemo(() => fromDateTimeLocal(dateInput, utc), [dateInput, utc]);
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -81,12 +83,12 @@ const UnixTimestamp = () => {
   const nowSeconds = now === null ? "" : String(Math.floor(now / 1000));
 
   return (
-    <div className="tool-view grid gap-6" role="region" aria-label="Conversor de timestamp Unix">
-      <Card data-reveal className="gap-3 py-5">
+    <div className="tool-view grid gap-6">
+      <Card className="gap-3 py-5">
         <CardContent className="flex flex-wrap items-center justify-between gap-4">
           <div className="grid gap-1">
             <span className={labelClass}>Timestamp actual</span>
-            <span className="font-code text-2xl font-medium tabular-nums sm:text-3xl" aria-live="off">
+            <span className="text-4xl leading-none font-extrabold tabular-nums sm:text-5xl" aria-live="off">
               {nowSeconds || "…"}
             </span>
           </div>
@@ -97,7 +99,7 @@ const UnixTimestamp = () => {
         </CardContent>
       </Card>
 
-      <section data-reveal style={{ animationDelay: "40ms" }} className="grid gap-3" aria-labelledby="ts-to-date">
+      <section className="grid gap-3" aria-labelledby="ts-to-date">
         <h3 id="ts-to-date" className="text-lg font-bold">
           Timestamp a fecha
         </h3>
@@ -116,22 +118,22 @@ const UnixTimestamp = () => {
           className={cn(inputClass, "text-base")}
         />
         {tsInput && !parsed && <InlineError>Escribe solo dígitos, por ejemplo 1700000000.</InlineError>}
-        {parsed && (
+        {(parsed || now === null) && (
           <div className="grid gap-1" aria-live="polite">
-            <ResultRow label="Unidad" value={UNIT_LABEL[parsed.unit]} />
+            <ResultRow label="Unidad" value={parsed ? UNIT_LABEL[parsed.unit] : "…"} />
             <ResultRow
               label="Hora local"
-              hint={<span className="text-xs">{zone}</span>}
-              value={parsed.date.toLocaleString("es-MX", { dateStyle: "full", timeStyle: "long" })}
+              hint={parsed && <span className="text-xs">{zone}</span>}
+              value={parsed?.date.toLocaleString("es-MX", { dateStyle: "full", timeStyle: "long" }) ?? "…"}
             />
-            <ResultRow label="UTC" value={parsed.date.toUTCString()} />
-            <ResultRow label="ISO 8601" value={parsed.date.toISOString()} />
-            {now !== null && <ResultRow label="Relativo" value={relative(parsed.date, now)} />}
+            <ResultRow label="UTC" value={parsed?.date.toUTCString() ?? "…"} />
+            <ResultRow label="ISO 8601" value={parsed?.date.toISOString() ?? "…"} />
+            <ResultRow label="Relativo" value={parsed && now !== null ? relative(parsed.date, now) : "…"} />
           </div>
         )}
       </section>
 
-      <section data-reveal style={{ animationDelay: "80ms" }} className="grid gap-3" aria-labelledby="date-to-ts">
+      <section className="grid gap-3" aria-labelledby="date-to-ts">
         <h3 id="date-to-ts" className="text-lg font-bold">
           Fecha a timestamp
         </h3>
@@ -151,11 +153,11 @@ const UnixTimestamp = () => {
           </div>
           <Checkbox label="Interpretar como UTC" checked={utc} onChange={setUtc} />
         </div>
-        {fromDate && (
+        {(fromDate || now === null) && (
           <div className="grid gap-1" aria-live="polite">
-            <ResultRow label="Segundos" value={String(Math.floor(fromDate.getTime() / 1000))} />
-            <ResultRow label="Milisegundos" value={String(fromDate.getTime())} />
-            <ResultRow label="ISO 8601" value={fromDate.toISOString()} />
+            <ResultRow label="Segundos" value={fromDate ? String(Math.floor(fromDate.getTime() / 1000)) : "…"} />
+            <ResultRow label="Milisegundos" value={fromDate ? String(fromDate.getTime()) : "…"} />
+            <ResultRow label="ISO 8601" value={fromDate?.toISOString() ?? "…"} />
           </div>
         )}
       </section>

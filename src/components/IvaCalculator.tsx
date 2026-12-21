@@ -10,7 +10,7 @@ import {
   type RetencionIsr,
   type Tasa,
 } from "@/lib/iva";
-import { Checkbox, CopyButton, InlineError, ResultRow, Segmented, inputClass, labelClass } from "./tool-kit";
+import { Checkbox, CopyButton, InlineError, ResultRow, Segmented, inputClass, labelClass, useEntrada } from "./tool-kit";
 
 const money = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" });
 const fmt = (n: number) => money.format(n);
@@ -21,6 +21,7 @@ const ISR_ORDEN: RetencionIsr[] = ["ninguna", "10", "1.25"];
 
 const IvaCalculator = () => {
   const [input, setInput] = useState("1000");
+  useEntrada(setInput);
   const [modo, setModo] = useState<OpcionesIva["modo"]>("agregar");
   const [tasa, setTasa] = useState<Tasa>("16");
   const [retenerIva, setRetenerIva] = useState(false);
@@ -35,8 +36,8 @@ const IvaCalculator = () => {
   const tasaLabel = `${tasa} %`;
 
   return (
-    <div className="tool-view grid gap-5" role="region" aria-label="Calculadora de IVA">
-      <div data-reveal className="flex flex-wrap items-center gap-x-6 gap-y-3">
+    <div className="tool-view grid gap-5">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <Segmented
           label="Qué quieres calcular"
           value={modo}
@@ -54,7 +55,7 @@ const IvaCalculator = () => {
         />
       </div>
 
-      <section data-reveal style={{ animationDelay: "40ms" }} className="grid gap-3">
+      <section className="grid gap-3">
         <label htmlFor="iva-input" className={labelClass}>
           {modo === "agregar" ? "Precio sin IVA (subtotal)" : "Precio con IVA incluido"}
         </label>
@@ -72,7 +73,7 @@ const IvaCalculator = () => {
         {input.trim() && monto === null && <InlineError>Escribe un monto como 1500 o 1,500.00.</InlineError>}
       </section>
 
-      <fieldset data-reveal style={{ animationDelay: "80ms" }} className="m-0 grid gap-2 border-0 p-0">
+      <fieldset className="m-0 grid gap-2 border-0 p-0">
         <legend className={cn(labelClass, "mb-1")}>Retenciones (factura de persona física a persona moral)</legend>
         <Checkbox label="Retener IVA" hint="2/3 partes del IVA" checked={retenerIva} onChange={setRetenerIva} />
         <Segmented
@@ -87,10 +88,10 @@ const IvaCalculator = () => {
       </fieldset>
 
       {r && (
-        <Card data-reveal style={{ animationDelay: "120ms" }} aria-live="polite">
+        <Card aria-live="polite">
           <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
             <div className="grid gap-1">
-              <CardTitle className="text-muted-foreground text-sm font-semibold">
+              <CardTitle className="text-muted-foreground font-semibold">
                 {conRetenciones ? "Total a pagar" : modo === "agregar" ? "Total con IVA" : "Subtotal sin IVA"}
               </CardTitle>
               <p className="m-0 text-3xl font-bold tabular-nums sm:text-4xl">

@@ -22,7 +22,17 @@ const DIA = 86_400_000;
 export const aFecha = (iso: string): Date | null => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
   const d = new Date(`${iso}T00:00:00Z`);
-  return Number.isNaN(d.getTime()) ? null : d;
+  // "2027-02-31" no existe: Date lo recorre a marzo.
+  return Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== iso ? null : d;
+};
+
+const FECHA = /^(?:(\d{4})-(\d{1,2})-(\d{1,2})|(\d{1,2})[/-](\d{1,2})[/-](\d{4}))$/;
+/** "24/12/2026" (día primero) o "2026-12-24". */
+export const leerFecha = (texto: string): Date | null => {
+  const m = texto.match(FECHA);
+  if (!m) return null;
+  const [a, mes, d] = m[1] ? [m[1], m[2], m[3]] : [m[6], m[5], m[4]];
+  return aFecha(`${a}-${mes.padStart(2, "0")}-${d.padStart(2, "0")}`);
 };
 
 export const aIso = (d: Date) => d.toISOString().slice(0, 10);

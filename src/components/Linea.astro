@@ -1,0 +1,45 @@
+---
+/**
+ * Una línea de la red: la vía baja por la izquierda, dobla y pasa por sus estaciones.
+ * En el inicio van las cinco y las que siguen de largo se ven al lado (`k` es su lugar en el haz).
+ * En una herramienta va sola, al final, con las demás de su categoría.
+ */
+import Picto from "./brand/Picto.astro";
+import { categories, type CategoryId } from "@/lib/tools";
+
+interface Props {
+  cat: CategoryId;
+  titulo: string;
+  texto?: string;
+  id: string;
+  estaciones: { slug: string; href: string; title: string; category: CategoryId; busca?: string; desc?: string }[];
+  /** Lugar en el haz (0 es la primera en salir). Sin él, la línea va sola. */
+  k?: number;
+}
+const { cat, titulo, texto, id, estaciones, k } = Astro.props;
+// Las que todavía no salen siguen de largo por el haz.
+const siguen = k === undefined ? [] : categories.map((c, j) => ({ id: c.id, j })).slice(k + 1);
+const capas = siguen.length
+  ? [
+      `background-image:${siguen.map((s) => `linear-gradient(var(--linea-${s.id}) 0 0)`).join()}`,
+      `background-position:${siguen.map((s) => `calc(${4 - s.j} * var(--paso)) 0`).join()}`,
+    ].join(";")
+  : "";
+---
+
+<section class="linea" data-cat={cat} data-l={cat} style={`${k === undefined ? "" : `--x:calc(${4 - k} * var(--paso));`}${capas}`} aria-labelledby={id}>
+  <div class="linea__cabeza">
+    <h2 id={id}>{titulo}</h2>
+    {texto && <p>{texto}</p>}
+  </div>
+  <ul class="estaciones" role="list">
+    {estaciones.map((e) => (
+      <li>
+        <a class="estacion" href={e.href} data-cat={e.category} data-slug={e.slug} data-busca={e.busca} data-desc={e.desc}>
+          <Picto slug={e.slug as never} />
+          <span>{e.title}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>

@@ -1,5 +1,5 @@
 /* Guía de partidos: identidad propia de app deportiva, clara y oscura.
-   Independiente de global.css: solo la usa /partidos-de-hoy/. */
+   Independiente de base.css: solo la usa /partidos-de-hoy/. */
 @import "tailwindcss";
 
 :root.mg-root {

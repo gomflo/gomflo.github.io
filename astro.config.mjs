@@ -10,6 +10,8 @@ export default defineConfig({
   site: 'https://gomflo.dev',
   // GitHub Pages sirve /ruta/ y redirige /ruta con un 301: los enlaces van con barra.
   trailingSlash: 'always',
+  // El CSS viaja dentro del HTML: la página se pinta con la primera respuesta.
+  build: { inlineStylesheets: 'always' },
   integrations: [
     react(),
     tinMarinOffline,

@@ -1,0 +1,132 @@
+---
+/**
+ * Página corta de una app para Android: el mismo recorrido de las herramientas, con el color y el icono de la app.
+ * El texto lo pone cada página; aquí solo va la forma.
+ */
+import Layout from "./Layout.astro";
+import "../styles/recorrido.css";
+import LineaApps from "@/components/LineaApps.astro";
+import { android } from "@/data/apps";
+
+interface Props {
+  slug: string;
+  title: string;
+  description: string;
+  image?: string;
+  imageAlt?: string;
+  /** Color de la app, legible con texto blanco encima y sobre el fondo de noche. */
+  color: string;
+  tipo?: string;
+  heading: string;
+  /** Enlace a Play con su utm. Sin él dice que viene en camino. */
+  play?: string;
+  /** De public/img/android/<slug>/captura-N.webp, con su copia de 270 px. */
+  capturas?: { n: number; alt: string }[];
+  jsonLd: string;
+}
+const { slug, title, description, image, imageAlt, color, tipo = "App para Android", heading, play, capturas, jsonLd } = Astro.props;
+const otras = android.filter((a) => a.slug !== slug);
+---
+
+<Layout title={title} description={description} image={image} imageAlt={imageAlt}>
+  <main id="main-content" class="app contenedor" style={`--pieza:${color};--sobre:#fff;--acento:light-dark(${color}, color-mix(in oklab, ${color} 55%, #fff))`} tabindex="-1">
+    <div class="recorrido">
+      <header class="cabeza">
+        <img src={`/img/android/${slug}/icono.png`} width="256" height="256" alt="" />
+        <div>
+          <h1>{heading}</h1>
+          <p class="cabeza__entrada"><slot name="entrada" /></p>
+          <p class="app__play">
+            {play ? (
+              <a class="boton" href={play} rel="noopener" data-umami-event={`play-${slug}`} data-umami-event-pagina={slug}>Bájala en Google Play</a>
+            ) : (
+              <strong>Muy pronto en Google Play.</strong>
+            )}
+            <span>{tipo}</span>
+          </p>
+        </div>
+      </header>
+
+      {capturas && (
+        <ul class="anden capturas" role="list" tabindex="0" aria-label="Capturas de la app">
+          {capturas.map((c) => (
+            <li>
+              <img
+                src={`/img/android/${slug}/captura-${c.n}.webp`}
+                srcset={`/img/android/${slug}/captura-${c.n}-270.webp 270w, /img/android/${slug}/captura-${c.n}.webp 540w`}
+                sizes="(max-width: 40rem) 58vw, 19rem"
+                width="540"
+                height="1212"
+                alt={c.alt}
+                decoding="async"
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+      <i id="contenido-listo" hidden></i>
+
+      <slot />
+    </div>
+
+    <nav class="otras" aria-label="Otras apps">
+      <LineaApps as="h2" titulo="Más apps para Android" lista={otras} />
+    </nav>
+    <script type="application/ld+json" set:html={jsonLd} />
+  </main>
+</Layout>
+
+<style>
+  .app__play { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.1rem; margin-top: 1.4rem; }
+  .app__play span { color: var(--gris); font-weight: 500; }
+
+  .capturas {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 19rem));
+    justify-content: center;
+    gap: clamp(1rem, 4vw, 3rem);
+    padding-block: clamp(1.5rem, 4vw, 3.5rem);
+  }
+  .capturas img {
+    width: 100%;
+    height: auto;
+    border: clamp(0.25rem, 0.6vw, 0.4375rem) solid #16171a;
+    border-radius: clamp(1.75rem, 3.4vw, 2.75rem);
+  }
+  :global(.dark) .capturas img { border-color: #3a3d46; }
+  /* La de en medio baja un poco: las tres se leen como un conjunto, no como una tabla. */
+  .capturas li:nth-child(2) { translate: 0 clamp(0rem, 2vw, 1.75rem); }
+  .capturas { padding-bottom: calc(clamp(1.5rem, 4vw, 3.5rem) + clamp(0rem, 2vw, 1.75rem)); }
+  @media (max-width: 40rem) {
+    .capturas {
+      grid-template-columns: repeat(3, 58vw);
+      justify-content: start;
+      margin-right: calc(-1 * var(--gutter));
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x proximity;
+      scroll-padding-inline: 1.125rem;
+      scrollbar-width: none;
+    }
+    .capturas li { scroll-snap-align: start; }
+    .capturas li:nth-child(2) { translate: none; }
+  }
+
+  /* Contenido de las páginas */
+  .app :global(.partes) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1.75rem 2.5rem; }
+  .app :global(p + .partes), .app :global(.partes + p) { margin-top: 1.75rem; }
+  .app :global(.partes h3) { margin-bottom: 0.35rem; font-size: 1.25rem; font-weight: 700; line-height: 1.15; }
+  .app :global(.planes) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: var(--hueco); }
+  .app :global(.plan) { padding: 1.5rem 1.6rem 1.7rem; border-radius: 1.75rem; background: var(--crema-honda); }
+  .app :global(.plan + .plan) { background: var(--pieza); color: var(--sobre); }
+  .app :global(.plan + .plan ::marker) { color: inherit; }
+  .app :global(.plan h3) { margin-bottom: 0.75rem; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+  .app :global(.nota) { font-weight: 700; }
+  .app :global(.nombre) { margin-top: 0.9rem; color: var(--gris); }
+
+  .otras { padding-top: clamp(3rem, 7vw, 5rem); }
+  .otras :global(.linea) { padding-bottom: 0; }
+  .otras :global(.linea::before) { border-radius: 9rem 9rem 0 0; bottom: calc(var(--celda) - (var(--tile) + var(--via)) / 2 + var(--vuelta) - 1px); }
+</style>

@@ -1,0 +1,387 @@
+/*
+ * gomflo.dev, "La red". El sistema está explicado en DESIGN.md.
+ * Esta hoja va en todas las páginas de Layout.astro y viaja dentro del HTML: que se quede chica.
+ * Lo de las herramientas (Tailwind y shadcn) está en herramientas.css.
+ */
+@layer theme, base, components, utilities;
+@import "tailwindcss/preflight.css" layer(base);
+
+@font-face {
+  font-family: "Gabarito";
+  src: url("/fonts/gabarito-400_900.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+/* Arial con las medidas de Gabarito: el cambio de fuente no mueve nada. */
+@font-face {
+  font-family: "Gabarito respaldo";
+  src: local("Arial"), local("Liberation Sans"), local("Roboto");
+  font-weight: 400 600;
+  size-adjust: 97.7%;
+  ascent-override: 96.3%;
+  descent-override: 26.6%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Gabarito respaldo";
+  src: local("Arial Bold"), local("Liberation Sans Bold"), local("Roboto Bold");
+  font-weight: 601 900;
+  size-adjust: 93.1%;
+  ascent-override: 101%;
+  descent-override: 27.9%;
+  line-gap-override: 0%;
+}
+
+:root {
+  color-scheme: light;
+
+  /* Las cinco líneas */
+  --linea-texto: #e5007d;
+  --linea-codigo: #0a5bd6;
+  --linea-generadores: #f05a00;
+  --linea-mexico: #00874a;
+  --linea-conversores: #ffc20e;
+
+  /* Superficies */
+  --crema: #ffffff;
+  --crema-honda: #eef0f2;
+  --panel: #ffffff;
+  --tinta: #16171a;
+  --gris: #5b5e66;
+  --linea: #dcdee3;
+  --linea-fuerte: #7b7f89;
+  /* Fijas: no cambian de noche (texto y botones sobre un color) */
+  --tinta-fija: #16171a;
+  --crema-fija: #ffffff;
+  --bloque-oscuro: #16171a;
+
+  /* Color en turno: lo fija [data-cat]. --sobre es lo que se lee encima. */
+  --pieza: var(--linea-texto);
+  --sobre: #ffffff;
+  --acento: #0a5bd6;
+  --peligro: #c5221f;
+
+  --font-sans: "Gabarito", "Gabarito respaldo", system-ui, sans-serif;
+  --font-code: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace;
+
+  --t-xl: clamp(2.5rem, 1.7rem + 3.4vw, 4.5rem);
+  --t-l: clamp(1.625rem, 1.35rem + 1.1vw, 2.25rem);
+  --t-m: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);
+  --t-body: 1.0625rem;
+  --t-s: 0.9375rem;
+  --t-xs: 0.8125rem;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-soft: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --ease-spring: linear(0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
+
+  --max-width: 79rem;
+  --gutter: clamp(1.125rem, 4.2vw, 3rem);
+  --hueco: clamp(0.625rem, 0.45rem + 0.6vw, 1rem);
+  --radius: 1rem;
+  --radio-pieza: 1.75rem;
+
+  /* La vía: su ancho, la distancia entre dos y el lado de una estación */
+  --via: 0.5rem;
+  --paso: 0.6875rem;
+  --tile: clamp(3.25rem, 17.5vw, 4.25rem);
+  --cols: 3;
+
+  accent-color: var(--acento);
+}
+@media (min-width: 40rem) {
+  :root { --via: 0.875rem; --paso: 1.1875rem; --tile: 4.75rem; --cols: 4; }
+}
+@media (min-width: 62rem) {
+  :root { --via: 1.25rem; --paso: 1.625rem; --tile: 5.5rem; --cols: 6; }
+}
+@media (min-width: 76rem) {
+  :root { --cols: 8; }
+}
+
+.dark {
+  color-scheme: dark;
+  --crema: #0f1013;
+  --crema-honda: #23252b;
+  --panel: #191b20;
+  --tinta: #f5f6f8;
+  --gris: #a6abb6;
+  --linea: #2f323a;
+  --linea-fuerte: #7d828e;
+  --bloque-oscuro: #23252b;
+  --acento: #7fb0ff;
+  --peligro: #ff8a80;
+}
+
+[data-cat="texto"] { --pieza: var(--linea-texto); --sobre: #fff; --acento: #c2006a; }
+[data-cat="codigo"] { --pieza: var(--linea-codigo); --sobre: #fff; --acento: #0a5bd6; }
+[data-cat="generadores"] { --pieza: var(--linea-generadores); --sobre: #fff; --acento: #b84300; }
+[data-cat="mexico"] { --pieza: var(--linea-mexico); --sobre: #fff; --acento: #007a43; }
+[data-cat="conversores"] { --pieza: var(--linea-conversores); --sobre: #16171a; --acento: #7a5a00; }
+.dark [data-cat="texto"] { --acento: #ff77bb; }
+.dark [data-cat="codigo"] { --acento: #7fb0ff; }
+.dark [data-cat="generadores"] { --acento: #ff9a5c; }
+.dark [data-cat="mexico"] { --acento: #4fd391; }
+.dark [data-cat="conversores"] { --acento: #ffc20e; }
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    background: var(--crema);
+    scrollbar-color: var(--linea-fuerte) transparent;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: var(--crema);
+    color: var(--tinta);
+    font-family: var(--font-sans);
+    font-size: var(--t-body);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    touch-action: manipulation;
+    overflow-x: clip;
+  }
+  main { flex: 1; }
+  main:focus { outline: none; }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  code { font-family: var(--font-code); }
+  button { cursor: pointer; }
+  ::selection { background: var(--pieza); color: var(--sobre); }
+  textarea, input { caret-color: var(--acento); }
+  :focus-visible {
+    outline: 3px solid var(--acento);
+    outline-offset: 3px;
+    border-radius: 0.5rem;
+  }
+}
+
+/* ---------- Piezas comunes ---------- */
+
+.contenedor {
+  width: 100%;
+  max-width: calc(var(--max-width) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.titular { font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
+.etiqueta { font-size: var(--t-s); font-weight: 600; }
+.font-code { font-family: var(--font-code); }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.skip-link {
+  position: fixed;
+  left: var(--gutter);
+  top: 0.75rem;
+  z-index: 100;
+  padding: 0.7em 1.1em;
+  background: var(--tinta);
+  color: var(--crema);
+  font-weight: 700;
+  border-radius: 9rem;
+  translate: 0 -300%;
+}
+.skip-link:focus-visible { translate: 0 0; border-radius: 9rem; }
+
+/* En texto: raya del color de la línea que sube a resaltador. */
+.enlace {
+  color: inherit;
+  text-decoration: none;
+  background: linear-gradient(var(--pieza) 0 0) left bottom / 100% 0.14em no-repeat;
+  transition: background-size 0.25s var(--ease-out), color 0.15s;
+}
+.enlace:focus-visible { background-size: 100% 100%; color: var(--sobre); }
+@media (hover: hover) {
+  .enlace:hover { background-size: 100% 100%; color: var(--sobre); }
+}
+
+/* Botón principal: cápsula de tinta que toma el color de la línea al apuntarlo. */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0 1.5rem;
+  border-radius: 9rem;
+  background: var(--tinta);
+  color: var(--crema);
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.15s, color 0.15s, scale 0.15s var(--ease-soft);
+}
+.boton:focus-visible { border-radius: 9rem; }
+.boton:active { scale: 0.96; }
+@media (hover: hover) {
+  .boton:hover, .btn-pieza:not(:disabled):hover { background: var(--pieza); color: var(--sobre); }
+}
+.boton--linea { border: 2px solid var(--tinta); background: transparent; color: var(--tinta); }
+@media (hover: hover) { .boton--linea:hover { border-color: var(--pieza); } }
+.btn-pieza:not(:disabled):active { background: var(--pieza); color: var(--sobre); }
+
+/* ---------- Pictograma ---------- */
+
+.picto {
+  width: var(--tile);
+  height: var(--tile);
+  flex: none;
+  background: var(--pieza);
+  color: var(--sobre);
+  border-radius: 23%;
+}
+.picto .h { fill: var(--pieza); }
+.picto g[class] { transform-box: fill-box; transform-origin: center; }
+
+/* Cada dibujo mueve una sola parte, y solo cuando lo apuntas. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .picto g[class] { transition: transform 0.5s var(--ease-spring); }
+  a:hover > .picto .m-gira { transform: rotate(180deg); }
+  a:hover > .picto .m-mece { transform: rotate(-12deg); }
+  a:hover > .picto .m-late { transform: scale(1.14); }
+  a:hover > .picto .m-crece { transform: scale(1.22); transform-origin: 50% 100%; }
+  a:hover > .picto .m-vuela { transform: translate(6px, -4px) rotate(24deg); }
+  a:hover > .picto .m-voltea { transform: scaleX(-1); }
+  a:hover > .picto .m-escribe { transform: translate(-5px, 3px); }
+  a:hover > .picto .m-abre-izq { transform: translateX(-3px); }
+  a:hover > .picto .m-abre-der { transform: translateX(3px); }
+  a:hover > .picto .m-traza { transform: scale(1.1) rotate(-4deg); }
+  a:hover > .picto .m-sube { transform: translateY(-3px); }
+  a:hover > .picto .m-sube + .m-sube { transition-delay: 0.04s; }
+  a:hover > .picto .m-sube + .m-sube + .m-sube { transition-delay: 0.08s; }
+  a:hover > .picto .m-sube + .m-sube + .m-sube + .m-sube { transition-delay: 0.12s; }
+}
+
+/* ---------- La línea y sus estaciones ---------- */
+
+.linea {
+  isolation: isolate;
+  /* Lo que hay entre la orilla y la primera estación: el haz completo. */
+  --x: 0px;
+  --alcance: calc(5 * var(--paso) + 0.75rem);
+  --vuelta: calc(var(--via) * 2.2);
+  --celda: calc(var(--tile) + 3.75rem);
+  position: relative;
+  padding: 0 0 clamp(1.5rem, 3.5vw, 2.75rem) var(--alcance);
+  background-repeat: no-repeat;
+  background-size: var(--via) 100%;
+}
+@media (min-width: 62rem) {
+  .linea { --alcance: calc(5 * var(--paso) + 2rem); --celda: calc(var(--tile) + 3.25rem); }
+}
+/* La vía propia baja hasta su última fila. */
+.linea::before {
+  content: "";
+  position: absolute;
+  left: var(--x);
+  top: 0;
+  bottom: calc(clamp(1.5rem, 3.5vw, 2.75rem) + var(--celda) - (var(--tile) + var(--via)) / 2 + var(--vuelta) - 1px);
+  width: var(--via);
+  background: var(--pieza);
+}
+.linea__cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.1rem 1rem;
+  padding-bottom: 1.1rem;
+}
+.linea__cabeza :is(h2, h3) {
+  font-size: var(--t-l);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.linea__cabeza p { color: var(--gris); line-height: 1.35; }
+
+.estaciones {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-auto-rows: var(--celda);
+  gap: 0.5rem;
+}
+.estaciones li { position: relative; }
+/* El tramo entre dos estaciones; al empezar cada fila (--ini: 1) es la vuelta desde la vía. */
+.estaciones li { --ini: 0; }
+@media (max-width: 39.99rem) { .estaciones li:nth-child(3n + 1) { --ini: 1; } }
+@media (min-width: 40rem) and (max-width: 61.99rem) { .estaciones li:nth-child(4n + 1) { --ini: 1; } }
+@media (min-width: 62rem) and (max-width: 75.99rem) { .estaciones li:nth-child(6n + 1) { --ini: 1; } }
+@media (min-width: 76rem) { .estaciones li:nth-child(8n + 1) { --ini: 1; } }
+.estaciones li::before {
+  content: "";
+  position: absolute;
+  top: calc((var(--tile) + var(--via)) / 2 - var(--vuelta));
+  left: calc(var(--ini) * (var(--x) - var(--alcance)) + (1 - var(--ini)) * (var(--tile) / 2 - 100% - 0.5rem));
+  right: calc(100% - var(--tile) / 2);
+  height: var(--vuelta);
+  border: solid var(--pieza);
+  border-width: 0 0 var(--via) calc(var(--ini) * var(--via));
+  border-bottom-left-radius: calc(var(--ini) * var(--vuelta));
+}
+
+.estacion {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: start;
+  gap: 0.6rem;
+  width: fit-content;
+  color: var(--tinta);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.12;
+  text-decoration: none;
+}
+.estacion .picto, .estacion img {
+  width: var(--tile);
+  height: var(--tile);
+  border-radius: 23%;
+  transition: scale 0.35s var(--ease-spring);
+}
+/* Un icono blanco no se pierde de día ni uno negro de noche. */
+.estacion img { box-shadow: 0 0 0 2px color-mix(in oklab, var(--tinta) 10%, var(--crema)); }
+.estacion:active .picto, .estacion:active img { scale: 0.93; transition-duration: 0.08s; }
+.estacion:focus-visible { outline-offset: 5px; border-radius: 1.25rem; }
+@media (hover: hover) {
+  .estacion:hover .picto, .estacion:hover img { scale: 1.07; }
+  .estacion span { text-decoration: underline 0.14em transparent; text-underline-offset: 0.2em; transition: text-decoration-color 0.15s; }
+  .estacion:hover span { text-decoration-color: var(--pieza); }
+}
+@media (max-width: 39.99rem) {
+  .estacion { font-size: 0.9375rem; gap: 0.5rem; }
+  .linea__cabeza p { display: none; }
+}
+
+/* ---------- Entre páginas: el pictograma viaja de la red a la cabeza ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+::view-transition-old(root) { animation: 0.12s ease-out both vt-sale; }
+::view-transition-new(root) { animation: 0.2s ease-out both vt-entra; }
+::view-transition-group(estacion) { animation-duration: 0.38s; animation-timing-function: var(--ease-out); }
+@keyframes vt-sale { to { opacity: 0; } }
+@keyframes vt-entra { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

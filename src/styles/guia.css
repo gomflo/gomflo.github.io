@@ -1,129 +1,56 @@
-/* La guía debajo de una herramienta (slot `despues`), como la de /canica/cancelar-suscripcion/. */
-.guia {
-  display: grid;
-  gap: clamp(2.25rem, 5vw, 3.25rem);
-  margin-top: clamp(3rem, 7vw, 5rem);
-}
+/* La guía debajo de una herramienta (slot `despues`) y el puente a su app. */
+.guia { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(2.75rem, 6vw, 4.5rem); }
+.guia section > :not(.parada) + * { margin-top: 0.9rem; }
 
-.guia p,
-.guia li {
-  max-width: 66ch;
-  line-height: 1.55;
-}
-
-.guia > section > p {
-  margin: 0 0 0.75rem;
-}
-
-.guia__indice {
-  display: grid;
-  gap: 0.5rem;
-  padding: 1rem 1.25rem;
-  border: 2px solid var(--tinta);
-  border-radius: var(--radio-pieza);
-}
-.guia__indice p {
-  margin: 0;
-}
-.guia__indice ol {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.25rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
+.guia__indice { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.guia__indice p { margin-right: 0.5rem; color: var(--gris); }
+.guia__indice ol { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .guia__indice a {
-  display: inline-block;
-  padding-block: 0.6rem;
-  font-weight: 700;
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1.05rem;
+  border: 2px solid var(--linea);
+  border-radius: 9rem;
+  background: var(--crema);
+  font-weight: 600;
+  line-height: 1.2;
+  transition: border-color 0.15s, scale 0.15s;
 }
+.guia__indice a:hover { border-color: var(--tinta); }
+.guia__indice a:active { scale: 0.96; }
+.guia__indice a:focus-visible { border-radius: 9rem; }
+.guia .parada { scroll-margin-top: 1.5rem; }
 
-.guia__titulo {
-  margin: 0 0 0.9rem;
-  font-size: clamp(1.375rem, 1.15rem + 0.9vw, 1.875rem);
-  line-height: 1.05;
-  scroll-margin-top: 1rem;
-}
+.guia .guia__sub { margin-top: 2.25rem; font-size: 1.375rem; font-weight: 700; line-height: 1.15; }
+.guia section > .parada + .guia__sub { margin-top: 0; }
 
-.guia__sub {
-  margin: 1.75rem 0 0.6rem;
-  font-size: 1.25rem;
-  line-height: 1.1;
-}
-
-.guia__pasos,
-.guia__lista {
-  display: grid;
-  gap: 0.4rem;
-  margin: 0 0 0.75rem;
-  padding-left: 1.4rem;
-  list-style: decimal;
-}
-.guia__lista {
-  list-style: disc;
-}
-
+/* Citas tal cual de una ley o de una dependencia. */
 .guia .cita {
-  margin: 0 0 0.5rem;
-  padding: 1rem 1.25rem;
-  background: var(--crema-honda);
-  border-left: 4px solid var(--tinta);
-  border-radius: 0 1rem 1rem 0;
-}
-.guia .cita p {
-  margin: 0;
-}
-
-.guia .cita__fuente {
-  margin-bottom: 1.25rem;
-  color: var(--gris);
-  font-size: var(--t-s);
-}
-
-.guia .guia__aviso {
-  margin: 1.25rem 0 0;
-  padding: 0.875rem 1.125rem;
-  border: 2px solid var(--tinta);
-  border-radius: 1rem;
-  font-size: var(--t-s);
-}
-
-/* Tablas de datos: contorno de tinta, renglones con raya punteada, cifras alineadas. */
-.guia__tablas {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-  gap: 1rem;
-  margin: 0 0 0.75rem;
+  gap: 0.75rem;
+  max-width: 46rem;
+  margin-top: 1.25rem;
+  padding: 1.35rem 1.6rem;
+  border-radius: 1.5rem;
+  background: color-mix(in oklab, var(--pieza) 9%, var(--crema));
 }
+.guia .cita__fuente { margin-top: 0.6rem; color: var(--gris); font-size: var(--t-s); }
+.guia .cita__fuente + * { margin-top: 1.5rem; }
+.guia .guia__aviso { margin-top: 1.5rem; padding-top: 1rem; border-top: 2px solid var(--linea); color: var(--gris); font-size: var(--t-s); }
 
-.guia__tabla {
-  width: 100%;
-  border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
-}
-.guia__tabla caption {
-  padding-bottom: 0.4rem;
-  font-weight: 700;
-  text-align: left;
-}
-.guia__tabla th,
-.guia__tabla td {
-  padding: 0.55rem 0.75rem 0.55rem 0;
-  border-bottom: 1px dashed var(--linea);
-  text-align: left;
-  vertical-align: top;
-}
-.guia__tabla thead th {
-  border-bottom: 2px solid var(--tinta);
-  font-size: var(--t-s);
-}
-.guia__tabla tfoot th,
-.guia__tabla tfoot td {
-  border-bottom: 0;
-  font-weight: 700;
-}
-.guia__tabla .num {
-  text-align: right;
-  white-space: nowrap;
-}
+.guia__tablas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 2rem 2.5rem; }
+.guia__tabla { width: 100%; font-variant-numeric: tabular-nums; }
+.guia__tabla caption { padding-bottom: 0.4rem; font-size: 1.125rem; font-weight: 700; text-align: left; }
+.guia__tabla :is(th, td) { padding: 0.6rem 1rem 0.6rem 0; border-bottom: 2px solid var(--linea); text-align: left; vertical-align: top; }
+.guia__tabla thead th { border-bottom-color: var(--tinta); font-size: var(--t-s); }
+.guia__tabla tfoot :is(th, td) { border-bottom: 0; font-weight: 700; }
+.guia__tabla .num { text-align: right; white-space: nowrap; }
+.guia__tabla .num:last-child { padding-right: 0; }
+
+/* El puente a la app: el transbordo a la línea de tinta. */
+.puente { --pieza: var(--bloque-oscuro); --sobre: #fff; --linea-raya: var(--linea-conversores); }
+.puente > img { width: 4.25rem; height: 4.25rem; border-radius: 23%; }
+.puente .boton { --tinta: #fff; --crema: #16171a; }
+.puente .enlace { --pieza: var(--linea-raya); --sobre: #16171a; font-weight: 700; }
+@media (hover: hover) { .puente .boton:hover { background: var(--linea-raya); color: #16171a; } }

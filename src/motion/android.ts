@@ -1,5 +1,5 @@
 // Movimiento de "El cajón" (/android/).
-// Usa el motor del sitio (src/engine) sin ClientRouter: boot() una vez y todo lo de la
+// Usa el motor de src/engine: boot() una vez y todo lo de la
 // página dentro de onPage(), en el mismo reloj de GSAP.
 //
 // El conductor: un solo valor, la inclinación del cajón (x, y entre -1 y 1). Lo alimentan
@@ -107,11 +107,10 @@ function bandeja() {
       addEventListener("pointermove", mover, { passive: true });
       document.documentElement.addEventListener("pointerleave", soltar);
     }
-    const sinScroll = touch
-      ? onScroll(({ velocity }) => {
-          apunta.y = gsap.utils.clamp(-1, 1, -velocity / 14);
-        })
-      : () => {};
+    if (touch)
+      onScroll(({ velocity }) => {
+        apunta.y = gsap.utils.clamp(-1, 1, -velocity / 14);
+      });
 
     const paso = (t: number) => {
       const k = gsap.ticker.deltaRatio(60);
@@ -163,14 +162,6 @@ function bandeja() {
         .fromTo(pie, { opacity: 0, y: -8 }, { opacity: 1, y: 0, duration: 0.6, ease: ease.out, clearProps: "transform" }, 0.7),
       0.15,
     );
-
-    return () => {
-      gsap.ticker.remove(paso);
-      ScrollTrigger.removeEventListener("refresh", medir);
-      removeEventListener("pointermove", mover);
-      document.documentElement.removeEventListener("pointerleave", soltar);
-      sinScroll();
-    };
   });
 }
 
