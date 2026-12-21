@@ -95,6 +95,14 @@ export default function TinMarin({ children, preset: selected, heading = "Ruleta
   }, []);
 
   useEffect(() => {
+    if (!ready) return;
+    const root = document.documentElement;
+    delete root.dataset.titulo;
+    delete root.dataset.premio;
+    for (const key of ["--tm-titulo", "--tm-premio", "--tm-turno"]) root.style.removeProperty(key);
+  }, [ready]);
+
+  useEffect(() => {
     if (!ready || unsaved || presenting || spinning || !closed) return;
     const refresh = () => {
       if (document.activeElement?.matches("input, textarea, select") ||
@@ -176,6 +184,7 @@ export default function TinMarin({ children, preset: selected, heading = "Ruleta
   };
   const toggleDark = () => {
     document.documentElement.toggleAttribute("data-noche", !dark);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#fffbf1" : "#1e1c25");
     setDark(!dark);
     try { localStorage.setItem("tm-night", dark ? "0" : "1"); } catch { /* El modo sigue activo en esta pestaña. */ }
   };
@@ -238,7 +247,7 @@ export default function TinMarin({ children, preset: selected, heading = "Ruleta
   const name = w.name;
   const title = (
     <div className="tm-encabezado" data-long={name.length > 20 || undefined}>
-      <h1>{name === heading ? heading : <><span className="tm-sr">{heading}. </span>{name}</>}</h1>
+      <h1>{name === heading ? <span>{heading}</span> : <><span className="tm-sr">{heading}. </span>{name}</>}</h1>
       <button className="tm-icono" type="button" title="Cambiar título" aria-label="Cambiar título de la ruleta" onClick={() => setAction("title")} disabled={spinning}><Pencil/></button>
     </div>
   );
@@ -257,11 +266,11 @@ export default function TinMarin({ children, preset: selected, heading = "Ruleta
           </div>
         </header>
 
-        <main className="tm-mesa marco" id="ruleta" tabIndex={-1}>
+        <main className="tm-mesa marco" id="ruleta" tabIndex={-1} data-inicio={!ready || undefined}>
           {title}
           <div className="tm-juego">
             {presenting && <p className="tm-proyector">{name}</p>}
-            {prize && <div className="tm-premio"><Gift/><strong>{prize}</strong><span>{w.awarded + 1} / {w.prizes.length}</span></div>}
+            {(prize || !ready) && <div className="tm-premio" hidden={!prize}><Gift/><strong>{prize}</strong><span>{prize && `${w.awarded + 1} / ${w.prizes.length}`}</span></div>}
             <Rueda ref={wheelRef} slices={result?.outcome?.slices ?? slices} palette={palette}
               seconds={data.seconds} sound={data.sound} logo={w.logo}
               enabled={ready && canSpin && closed && !spinning} onStart={onStart} onResult={onResult}/>
@@ -270,7 +279,10 @@ export default function TinMarin({ children, preset: selected, heading = "Ruleta
                 onClick={() => commit({ ...live.current, sound: !live.current.sound })}>{data.sound ? <Volume2/> : <VolumeX/>}</button>
               <button type="button" className="tm-girar" ref={start} onClick={spinOrReset} disabled={!ready || spinning}
                 aria-keyshortcuts="Space">
-                <RotateCw/>{empty ? "Agregar nombres" : done || !slices.length ? "Nueva ronda" : spinning ? "Girando…" : "Girar ruleta"}
+                <RotateCw/>
+                {empty ? "Agregar nombres" : done || !slices.length ? "Nueva ronda" : (
+                  <span className="tm-etiqueta" data-ancho="Girar ruleta"><span>{spinning ? "Girando…" : "Girar ruleta"}</span></span>
+                )}
               </button>
               <button type="button" className="tm-circulo" onClick={present} aria-label={presenting ? "Salir de pantalla completa" : "Pantalla completa"} title={presenting ? "Salir de pantalla completa" : "Pantalla completa"}>
                 {presenting ? <Minimize/> : <Maximize/>}

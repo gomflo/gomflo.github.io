@@ -76,7 +76,7 @@ export default function Comprobador({ entries, wheelName }: { entries: Participa
       <form className="tm-comprobar__forma" onSubmit={run} noValidate>
         <label className="tm-campo">Código del sorteo
           <input className="tm-entrada tm-mono" value={code} onChange={e => setCode(e.target.value)}
-            placeholder="D8BD-1DDF-39A4-3B72" autoComplete="off" spellCheck={false} maxLength={32}
+            placeholder="D8BD-1DDF-39A4-3B72" autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} maxLength={32}
             aria-invalid={!!error && parseSeedCode(code) === null}/>
         </label>
         <div className="tm-segmentos" role="group" aria-label="De dónde sale la lista">
@@ -98,10 +98,10 @@ export default function Comprobador({ entries, wheelName }: { entries: Participa
         )}
         <label className="tm-campo">Huella del acta (opcional)
           <input className="tm-entrada tm-mono" value={expected} onChange={e => setExpected(e.target.value)}
-            placeholder="968D1EA8A00F" autoComplete="off" spellCheck={false} maxLength={24}/>
+            placeholder="968D1EA8A00F" autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} maxLength={24}/>
         </label>
-        {error && <p className="tm-error" role="alert">{error}</p>}
         <button type="submit" className="tm-boton" disabled={reading}>Comprobar</button>
+        {!result && <p className="tm-error" role="alert">{error}</p>}
         {result && (
           <div className="tm-veredicto" role="status">
             {result.match === false ? <>

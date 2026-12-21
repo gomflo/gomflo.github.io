@@ -35,7 +35,7 @@ export default function Varios({ data, save, close }: Props) {
   }
 
   if (results.length) return <>
-    <p role="status">Se guardaron {plural(results.length, "acta", "actas")} en «Resultados».</p>
+    <p role="status">{results.length === 1 ? "Se guardó" : "Se guardaron"} {plural(results.length, "acta", "actas")} en «Resultados».</p>
     <ol className="tm-grupos">{[...results].reverse().map(r => <li key={r.id}>
       <strong>{r.place}.º · {r.winnerLabel}</strong>{r.prize}
     </li>)}</ol>

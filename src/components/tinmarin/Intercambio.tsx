@@ -62,7 +62,7 @@ export default function Intercambio({ wheel }: { wheel: Wheel }) {
   }, []);
 
   if (!deal) return <>
-    <p>Una persona por papelito. Nadie se saca a sí mismo y todos reciben un regalo. Entran los {plural(names.length, "nombre activo", "nombres activos")}, sin tomar en cuenta los boletos.</p>
+    <p>Una persona por papelito. Nadie se saca a sí mismo y todos reciben un regalo. {names.length === 1 ? "Entra" : "Entran"} {plural(names.length, "nombre activo", "nombres activos")}, sin tomar en cuenta los boletos.</p>
     <p className="tm-preview">{names.slice(0, 12).join(", ")}{names.length > 12 && "…"}</p>
     <p className="tm-ayuda">Pasen el teléfono en privado. Cada apertura queda marcada, pero cualquiera con acceso a esta pestaña puede ver los papelitos. Borra el reparto al terminar.</p>
     <button className="tm-boton" onClick={start}><Mail/>Repartir los papelitos</button>

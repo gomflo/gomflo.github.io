@@ -3,6 +3,7 @@
  * sin conexión usa un puerto local temporal para instalar el service worker.
  * npm run build && npm run test:tinmarin
  * npm run test:tinmarin -- chromium firefox webkit
+ * npm run test:tinmarin -- --fixtures  (selector manual en un perfil temporal)
  */
 import assert from "node:assert/strict";
 import { once } from "node:events";
@@ -13,6 +14,7 @@ import { extname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium, firefox, webkit } from "playwright";
 import axe from "axe-core";
+import { cases, installFixtures } from "./tinmarin-fixtures.mjs";
 
 const dist = fileURLToPath(new URL("../dist/", import.meta.url));
 const origin = "https://gomflo.dev";
@@ -148,6 +150,43 @@ async function sizing(browser) {
     await page.keyboard.press("Escape");
     await page.locator(".tm-presentando").waitFor({ state: "hidden" });
   }
+  await end();
+}
+
+async function stress(browser) {
+  const { page, go, click, end } = await session(browser, { hasTouch: true });
+  await installFixtures(page, false);
+  for (const mode of Object.keys(cases)) {
+    await go(canonical + "?data=" + mode);
+    for (const [width, height, scale] of [[320,568,1], [390,844,2], [1440,900,2], [390,844,1]]) {
+      await page.setViewportSize({ width, height });
+      const issues = await page.evaluate(scale => {
+        document.documentElement.style.fontSize = scale * 100 + "%";
+        const bad = [...document.querySelectorAll(".tm-barra button, .tm-controles button, .tm-tabs button, .tm-tools button, .tm-filas")].filter(el => {
+          const box = el.getBoundingClientRect();
+          return box.left < -1 || box.right > innerWidth + 1 || el.scrollWidth > el.clientWidth + 1;
+        }).map(el => el.className || el.textContent);
+        if (document.documentElement.scrollWidth > innerWidth + 1) bad.push("documento");
+        return bad;
+      }, scale);
+      assert.deepEqual(issues, [], mode + " " + width + " × " + scale + " " + issues);
+    }
+    if (mode === "one") assert.match(await page.locator(".tm-rueda").getAttribute("aria-label"), /1 participante$/);
+    if (mode === "empty") await click("Agregar nombres");
+    if (mode === "max") {
+      assert.equal(await page.locator(".tm-nombre").count(), 100);
+      await click("Resultados 500");
+      assert.equal(await page.locator(".tm-log li").count(), 100);
+      assert.equal(await page.locator(".tm-filtro select").evaluate(el => parseFloat(getComputedStyle(el).fontSize) >= 16), true);
+    }
+  }
+  await click("Comprobar");
+  const submit = page.locator("#comprobar button[type=submit]");
+  const top = () => submit.evaluate(el => el.getBoundingClientRect().top + scrollY);
+  const withError = await top();
+  await page.getByLabel("Código del sorteo").fill("0123456789ABCDEF");
+  await page.locator("#comprobar [role=alert]:empty").waitFor({ state: "attached" });
+  assert.equal(await top(), withError);
   await end();
 }
 
@@ -606,16 +645,27 @@ async function offline(browser) {
   }
 }
 
-const jobs = { seo, sizing, office, tabs, editor, share, numbers, catalog, spin, multiple, video, accessibility, offline };
+const jobs = { seo, sizing, stress, office, tabs, editor, share, numbers, catalog, spin, multiple, video, accessibility, offline };
 const requested = process.argv.slice(2);
-const names = requested.length ? requested : ["chromium"];
+const interactive = requested.includes("--fixtures");
+const names = requested.length && !interactive ? requested : ["chromium"];
 for (const name of names) {
   const engine = { chromium, firefox, webkit }[name];
   assert(engine, "Navegador desconocido " + name);
   const mac = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
   const local = process.env.CHROME_PATH || (existsSync(mac) ? mac : undefined);
-  const browser = await engine.launch(name === "chromium" && !process.env.PLAYWRIGHT_BROWSERS_PATH ? { executablePath: local } : {});
+  const browser = await engine.launch({
+    headless: !interactive,
+    executablePath: name === "chromium" && !process.env.PLAYWRIGHT_BROWSERS_PATH ? local : undefined,
+  });
   try {
+    if (interactive) {
+      const { page, go } = await session(browser, { viewport: null });
+      await installFixtures(page, true);
+      await go();
+      await once(page, "close");
+      continue;
+    }
     for (const [test, run] of Object.entries(jobs)) {
       if (test === "accessibility" && name !== "chromium") continue;
       if (process.env.TEST && !test.match(process.env.TEST)) continue;

@@ -126,8 +126,8 @@ export default function Panel({ data, scope, changeScope, locked, update, insert
   return (
     <section className="tm-boleto" aria-label="Lista y resultados" id="sorteos">
       <div className="tm-tabs" role="group" aria-label="Contenido del panel">
-        <button type="button" aria-pressed={names} onClick={() => select("names")}><Users/>Participantes <span>{active.length.toLocaleString("es-MX")}</span></button>
-        <button type="button" aria-pressed={!names} onClick={() => select("results")}><Trophy/>Resultados{history.length > 0 && <span>{history.length}</span>}</button>
+        <button type="button" aria-pressed={names} onClick={() => select("names")}><Users/>Participantes <span data-grande={active.length >= 1000 || undefined}>{active.length.toLocaleString("es-MX")}</span></button>
+        <button type="button" aria-pressed={!names} onClick={() => select("results")}><Trophy/>Resultados<span>{history.length || null}</span></button>
       </div>
       {names ? (
         <>
@@ -135,7 +135,7 @@ export default function Panel({ data, scope, changeScope, locked, update, insert
             <legend className="tm-sr">Participantes de la ruleta</legend>
             <form className="tm-agregar" onSubmit={e => { e.preventDefault(); add(fromText(adding)); }}>
               <input ref={input} id="tm-add" value={adding} onChange={e => setAdding(e.target.value)} onPaste={paste}
-                autoComplete="off" maxLength={MAX_LABEL} placeholder={demo ? "Escribe tu primer nombre…" : "Agregar nombre…"} aria-label="Agregar nombre" />
+                autoComplete="off" enterKeyHint="done" maxLength={MAX_LABEL} placeholder={demo ? "Escribe tu primer nombre…" : "Agregar nombre…"} aria-label="Agregar nombre" />
               <button type="submit" aria-label="Agregar participante" onClick={() => { if (!adding.trim()) input.current?.focus(); }}><Plus/></button>
             </form>
             {(w.entries.length > 12 || query) && (
@@ -151,7 +151,7 @@ export default function Panel({ data, scope, changeScope, locked, update, insert
                   }}>
                     <span style={{ background: colors.get(e.id) }} />
                   </button>
-                  <input className="tm-nombre" defaultValue={e.label} aria-label={`Nombre de ${e.label}`} maxLength={MAX_LABEL} autoComplete="off" spellCheck={false}
+                  <input className="tm-nombre" dir="auto" title={e.label} enterKeyHint="done" defaultValue={e.label} aria-label={`Nombre de ${e.label}`} maxLength={MAX_LABEL} autoComplete="off" spellCheck={false}
                     onFocus={event => event.target.select()} onBlur={event => {
                       const value = event.target.value.trim();
                       event.target.value = value || e.label;
@@ -196,7 +196,7 @@ export default function Panel({ data, scope, changeScope, locked, update, insert
             </div>
           </fieldset>
           {removed > 0 && <div className="tm-reintegrar">
-            <span><Check/>{removed === 1 ? "1 ya salió" : `${removed} ya salieron`}</span>
+            <span><Check/>{removed === 1 ? "1 ya salió" : `${removed.toLocaleString("es-MX")} ya salieron`}</span>
             <button type="button" className="tm-link" disabled={locked} onClick={restart}><RotateCcw/>Regresar a todos</button>
           </div>}
         </>
@@ -227,7 +227,7 @@ export default function Panel({ data, scope, changeScope, locked, update, insert
       )}
       {pages > 1 && <div className="tm-pages">
         <button className="tm-icono" aria-label="Anterior" onClick={() => setPage(current - 1)} disabled={!current}><ChevronLeft/></button>
-        <span>{offset + 1}–{Math.min(count, offset + PAGE_SIZE)} de {count.toLocaleString("es-MX")}</span>
+        <span>{(offset + 1).toLocaleString("es-MX")}–{Math.min(count, offset + PAGE_SIZE).toLocaleString("es-MX")} de {count.toLocaleString("es-MX")}</span>
         <button className="tm-icono" aria-label="Siguiente" onClick={() => setPage(current + 1)} disabled={current >= pages - 1}><ChevronRight/></button>
       </div>}
       <div className="tm-talon">

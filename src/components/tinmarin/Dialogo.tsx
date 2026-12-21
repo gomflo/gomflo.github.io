@@ -8,6 +8,7 @@ export function Dialogo({ title, close, children, className = "", description }:
   const heading = useId();
   useLayoutEffect(() => {
     const dialog = ref.current!;
+    dialog.toggleAttribute("data-teclado", !!document.activeElement?.matches(":focus-visible"));
     dialog.showModal();
     dialog.querySelector<HTMLElement>("[data-inicial]")?.focus({ preventScroll: true });
     return () => dialog.close();

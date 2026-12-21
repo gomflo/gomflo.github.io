@@ -280,7 +280,8 @@ export default function Acciones({ action, data, scope, incoming, close, update,
           <button className="tm-link" type="button" onClick={() => download("tinmarin-equipos.csv", csvText([["Equipo","Nombre"], ...groups.flatMap((list, i) => list.map(name => [i + 1, name]))]))}><Download/>Descargar equipos</button>
         </>}
       </form>}
-      {error && <p className="tm-error" role="alert">{error}</p>}
+      {(error || ["paste", "title", "numbers", "prizes", "teams"].includes(action)) &&
+        <p className="tm-error" role={error ? "alert" : undefined}>{error}</p>}
     </Dialogo>
   );
 }

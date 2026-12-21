@@ -26,14 +26,35 @@ const year = new Date().getFullYear();
 <html lang="es-MX">
   <head>
     <meta charset="UTF-8" />
-    <script is:inline>
-      try { if (localStorage.getItem("tm-night") === "1") document.documentElement.dataset.noche = ""; } catch {}
-    </script>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="robots" content="index,follow,max-image-preview:large" />
     <meta name="theme-color" content="#fffbf1" />
+    <script is:inline>
+      try {
+        const root = document.documentElement;
+        if (localStorage.getItem("tm-night") === "1") {
+          root.dataset.noche = "";
+          document.querySelector('meta[name="theme-color"]').content = "#1e1c25";
+        }
+        // En la portada, el título y el premio determinan la posición del botón antes de hidratar.
+        // Las guías abren sus propias plantillas.
+        if (location.pathname === "/tinmarin/") {
+          const w = JSON.parse(localStorage.getItem("tinmarin"))?.wheel;
+          if (w?.id != null && typeof w.name === "string" && Array.isArray(w.entries)) {
+            const prize = w.prizes?.[w.awarded];
+            root.style.setProperty("--tm-titulo", '"' + CSS.escape(w.name) + '"');
+            root.dataset.titulo = w.name.length > 20 ? "largo" : "corto";
+            if (prize) {
+              root.style.setProperty("--tm-premio", '"' + CSS.escape(prize) + '"');
+              root.style.setProperty("--tm-turno", '"' + (w.awarded + 1) + " / " + w.prizes.length + '"');
+              root.dataset.premio = "";
+            }
+          }
+        }
+      } catch {}
+    </script>
     <link rel="canonical" href={canonicalURL} />
     <link rel="icon" type="image/svg+xml" href="/tinmarin/icono.svg" />
     <link rel="apple-touch-icon" href="/tinmarin/icono-192.png" />

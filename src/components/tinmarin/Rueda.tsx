@@ -1,6 +1,6 @@
 import { useEffect, useImperativeHandle, useRef, type PointerEvent, type Ref } from "react";
 import { Flapper, angleAt, createPlan, indexUnderPointer, normalize, rotationFor, velocityAt, type Slice, type SpinPlan } from "@/lib/tinmarin/rueda";
-import { choose } from "@/lib/tinmarin/estado";
+import { choose, plural } from "@/lib/tinmarin/estado";
 import { buzz, play, prepareSounds } from "./sonido";
 import { Adornos, Carita, Mano } from "./Ilustraciones";
 import Cara from "./Cara";
@@ -174,7 +174,7 @@ export default function Rueda({ ref, slices, palette, logo, enabled, sound, seco
   return (
     <div className="tm-escenario">
       <Adornos />
-      <button type="button" className="tm-rueda" disabled={!enabled || !slices.length} aria-label={`Girar la ruleta con ${slices.length} participantes`}
+      <button type="button" className="tm-rueda" disabled={!enabled || !slices.length} aria-label={`Girar la ruleta con ${plural(slices.length, "participante", "participantes")}`}
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
         onClick={e => { if (e.detail === 0) spin(); }}>
         <span className="tm-marco-disco">
