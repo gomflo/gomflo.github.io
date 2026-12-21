@@ -8,6 +8,7 @@ const LFT = "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFT.pdf";
 
 // El año sale del build: cada despliegue actualiza las tablas.
 const year = new Date().getFullYear();
+const hoy = new Date().toLocaleDateString("en-CA", { timeZone: "America/Mexico_City" });
 const anios = [year, year + 1];
 const MESES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 const suma = (n: number[]) => n.reduce((a, b) => a + b, 0);
@@ -40,7 +41,7 @@ const faq = [
   sectionLabel={"Calculadora de días hábiles"}
   faq={faq}
 >
-  <BusinessDays client:load />
+  <BusinessDays hoy={hoy} client:afterpaint />
 
   <div slot="despues" class="guia">
     <nav class="guia__indice" aria-label="En esta guía">
@@ -53,7 +54,7 @@ const faq = [
     </nav>
 
     <section aria-labelledby="por-mes">
-      <h2 id="por-mes" class="titular guia__titulo">Días hábiles por mes en {year} y {year + 1}</h2>
+      <h2 id="por-mes" class="parada">Días hábiles por mes en {year} y {year + 1}</h2>
       <p>
         De lunes a viernes, sin los descansos obligatorios de la Ley Federal del Trabajo. La columna de bancos quita además los
         días en que la CNBV los cierra: Jueves y Viernes Santo, 2 de noviembre y 12 de diciembre.
@@ -79,7 +80,7 @@ const faq = [
     </section>
 
     <section aria-labelledby="habiles-naturales">
-      <h2 id="habiles-naturales" class="titular guia__titulo">Días hábiles y días naturales</h2>
+      <h2 id="habiles-naturales" class="parada">Días hábiles y días naturales</h2>
       <p>
         Los días naturales son todos los del calendario, con sábados, domingos y feriados. Los días hábiles son los de trabajo:
         de lunes a viernes, sin feriados. Un plazo de 10 días naturales dura diez días; uno de 10 días hábiles, dos semanas o más.
@@ -92,7 +93,7 @@ const faq = [
     </section>
 
     <section aria-labelledby="feriados">
-      <h2 id="feriados" class="titular guia__titulo">Días feriados {year + 1} en México</h2>
+      <h2 id="feriados" class="parada">Días feriados {year + 1} en México</h2>
       <p>Los de {year} están arriba, en la herramienta. Estos son los descansos obligatorios de {year + 1}, del artículo 74 de la Ley Federal del Trabajo:</p>
       <table class="guia__tabla">
         <tbody>

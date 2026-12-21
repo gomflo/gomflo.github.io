@@ -1,6 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" fill="#3054f4">
-  <rect id="r" x="14.6" width="6.8" height="36" rx="1.5"/>
-  <use href="#r" transform="rotate(45 18 18)"/>
-  <use href="#r" transform="rotate(90 18 18)"/>
-  <use href="#r" transform="rotate(135 18 18)"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#e5007d"/><g fill="none" stroke="#fff" stroke-width="8.5" stroke-linecap="round"><path d="M43 15v28a13 13 0 0 1-22.500 9"/><circle cx="30" cy="28" r="13"/></g></svg>

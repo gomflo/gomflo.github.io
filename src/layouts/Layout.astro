@@ -1,7 +1,7 @@
 ---
-import { ClientRouter } from "astro:transitions";
-import "../styles/global.css";
-import { ArrowUpRight, ArrowUp, Moon, Sun } from "lucide-react";
+import "../styles/base.css";
+import { Moon, Search, Sun } from "lucide-react";
+import { categories } from "../lib/tools";
 
 interface Props {
   title?: string;
@@ -11,8 +11,6 @@ interface Props {
   imageAlt?: string;
   /** Para páginas que no deben aparecer en buscadores (404). */
   noindex?: boolean;
-  /** Marca "Herramientas" en la navegación (páginas de herramienta). */
-  section?: "herramientas";
 }
 
 const {
@@ -21,28 +19,43 @@ const {
   image,
   imageAlt,
   noindex = false,
-  section,
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site).href;
 const imageURL = image ? new URL(image, Astro.site).href : undefined;
 const isHome = Astro.url.pathname === "/";
 const year = new Date().getFullYear();
+
+// Con document rules el navegador decide cuándo: `moderate` es al apuntar un momento o al presionar.
+const reglas = JSON.stringify({
+  prerender: [
+    {
+      where: {
+        and: [
+          { href_matches: "/*" },
+          ...["android", "partidos-de-hoy", "frijolito", "tinmarin", "susurro", "destello", "brinco"].map((p) => ({ not: { href_matches: `/${p}/*` } })),
+          { not: { href_matches: "/*/privacidad/" } },
+        ],
+      },
+      eagerness: "moderate",
+    },
+  ],
+});
 ---
 
 <!doctype html>
-<html lang="es-MX" transition:animate="none">
+<html lang="es-MX">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#f8f9fb" />
+    <meta name="theme-color" content="#ffffff" />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonicalURL} />}
+    <link rel="preload" href="/fonts/gabarito-400_900.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" sizes="32x32" href="/favicon.ico" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <link rel="preload" href="/fonts/dm-sans-100_1000-normal.woff2" as="font" type="font/woff2" crossorigin />
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
@@ -65,164 +78,178 @@ const year = new Date().getFullYear();
     {imageURL && <meta name="twitter:image" content={imageURL} />}
     <title>{title}</title>
     <slot name="head" />
-    <!-- Antes de pintar: tema, y banderas de JS y movimiento para que nada parpadee.
-         Astro reemplaza los atributos de <html> al navegar, así que se repite tras cada cambio. -->
+    <!-- La página siguiente no se pinta hasta tener su cabeza: el pictograma ya sabe a dónde llegar. -->
+    <link rel="expect" href="#contenido-listo" blocking="render" />
+    <!-- La página se prepara al apuntar el enlace y abre ya pintada. Quedan fuera las que tienen identidad
+         propia o viven en otro repo: cuentan su visita al cargar, no al abrirse. -->
+    <script is:inline type="speculationrules" set:html={reglas} />
     <script is:inline>
       (function () {
-        function aplicar() {
-          var h = document.documentElement;
-          var stored = localStorage.getItem("theme");
-          var isDark = stored === "dark" || (!stored && matchMedia("(prefers-color-scheme: dark)").matches);
-          h.classList.toggle("dark", isDark);
-          h.classList.add("js");
-          h.classList.toggle("motion", !matchMedia("(prefers-reduced-motion: reduce)").matches);
-          var meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute("content", isDark ? "#111318" : "#f8f9fb");
+        var d = document, h = d.documentElement;
+        // Tema, antes de pintar.
+        var tema = localStorage.getItem("theme");
+        var noche = tema === "dark" || (!tema && matchMedia("(prefers-color-scheme: dark)").matches);
+        h.classList.toggle("dark", noche);
+        if (noche) d.querySelector('meta[name="theme-color"]').content = "#0f1013";
+        // La portada se dibuja solo al llegar de fuera.
+        if (d.referrer.indexOf(location.origin) !== 0) h.classList.add("llegada");
+
+        // El pictograma viaja entre la red y la cabeza de la herramienta. Al avanzar sale del enlace y llega
+        // a la cabeza; al volver, al revés.
+        function nombrar(e, ajena, enlace) {
+          if (!e.viewTransition || !ajena) return;
+          var ruta = new URL(ajena).pathname;
+          var el = d.querySelector(enlace ? '.estacion[href="' + ruta + '"] .picto' : ".cabeza .picto");
+          if (!el) return;
+          var r = el.getBoundingClientRect();
+          if (r.bottom < 0 || r.top > innerHeight) return;
+          el.style.viewTransitionName = "estacion";
+          e.viewTransition.finished.finally(function () { el.style.viewTransitionName = ""; });
         }
-        aplicar();
-        document.addEventListener("astro:after-swap", aplicar);
+        addEventListener("pageswap", function (e) {
+          var a = e.activation;
+          if (a) nombrar(e, a.entry && a.entry.url, a.navigationType !== "traverse");
+        });
+        addEventListener("pagereveal", function (e) {
+          var a = window.navigation && navigation.activation;
+          if (a) nombrar(e, a.from && a.from.url, a.navigationType === "traverse");
+        });
+
+        // Visitas en un Umami propio, sin cookies. Sin query ni hash: lo que alguien escriba en una herramienta
+        // no debe viajar aunque un día acabe en la URL. Una página preparada cuenta hasta que se abre.
+        function contar() {
+          var s = d.createElement("script");
+          s.defer = true;
+          s.src = "https://stats.gomflo.dev/script.js";
+          s.dataset.websiteId = "e7a2bcf5-7b1d-4aef-91a7-94458ce8530c";
+          s.dataset.domains = "gomflo.dev";
+          s.dataset.excludeSearch = s.dataset.excludeHash = s.dataset.performance = "true";
+          d.head.append(s);
+        }
+        if (d.prerendering) d.addEventListener("prerenderingchange", contar, { once: true });
+        else contar();
       })();
     </script>
-    <!-- Visitas en un Umami propio, sin cookies. Sin query ni hash: lo que alguien
-         escriba en una herramienta no debe viajar aunque un día acabe en la URL. -->
-    <script
-      is:inline
-      defer
-      src="https://stats.gomflo.dev/script.js"
-      data-website-id="e7a2bcf5-7b1d-4aef-91a7-94458ce8530c"
-      data-domains="gomflo.dev"
-      data-exclude-search="true"
-      data-exclude-hash="true"
-      data-performance="true"></script>
-    <ClientRouter fallback="swap" />
   </head>
   <body>
     <a href="#main-content" class="skip-link">Ir al contenido principal</a>
-    <div id="curtain" transition:persist="curtain" aria-hidden="true"><span class="curtain__nombre titular" data-curtain-nombre></span></div>
 
-    <header class="cabecera">
-      <div class="contenedor cabecera__in">
-        <a href="/" class="marca" aria-label="gomflo.dev, ir al inicio" aria-current={isHome ? "page" : undefined} data-destino="gomflo.dev">
-          <svg class="sello" viewBox="0 0 36 36" aria-hidden="true">
-            {[0,45,90,135].map((deg) => <rect x="14.6" y="0" width="6.8" height="36" rx="1.5" transform={`rotate(${deg} 18 18)`} />)}
-          </svg>
-          <span>gomflo.dev</span>
+    <header class="cabecera contenedor">
+      <a href="/" class="marca" aria-label="gomflo.dev, ir al inicio" aria-current={isHome ? "page" : undefined}>
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <rect width="64" height="64" rx="15" fill="var(--linea-texto)"></rect>
+          <path d="M43 15v28a13 13 0 0 1-22.500 9" fill="none" stroke="#fff" stroke-width="8.500" stroke-linecap="round"></path>
+          <circle cx="30" cy="28" r="13" fill="none" stroke="#fff" stroke-width="8.500"></circle>
+        </svg>
+        <span>gomflo.dev</span>
+      </a>
+      <nav aria-label="Principal">
+        <a href="/#herramientas">Herramientas</a>
+        <a href="/#apps">Apps</a>
+        <a class="solo-ancho" href="https://github.com/gomflo" rel="noopener">GitHub</a>
+      </nav>
+      {!isHome && (
+        <a class="redondo" href="/#campo" aria-label="Buscar o pegar algo" aria-keyshortcuts="/" data-ir-al-campo>
+          <Search size={21} strokeWidth={2.6} aria-hidden="true" />
         </a>
-        <nav class="cabecera__nav" aria-label="Principal">
-          <a href="/#herramientas" aria-current={section || isHome ? "true" : undefined} data-destino="Herramientas">Herramientas</a>
-          <a href="/#prueba" data-destino="Prueba en vivo">Prueba en vivo</a>
-          <a href="/#apps" data-destino="Apps">Apps</a>
-          <a class="github" href="https://github.com/gomflo" rel="noopener">GitHub <ArrowUpRight size={16} aria-hidden="true" /></a>
-        </nav>
-        <button type="button" class="tema" data-tema aria-label="Cambiar a modo oscuro">
-          <Moon className="luna" size={20} aria-hidden="true" />
-          <Sun className="sol" size={21} aria-hidden="true" />
-        </button>
-      </div>
+      )}
+      <button type="button" class="redondo" data-tema aria-label="Cambiar a modo oscuro">
+        <Moon className="luna" size={21} strokeWidth={2.6} aria-hidden="true" />
+        <Sun className="sol" size={22} strokeWidth={2.6} aria-hidden="true" />
+      </button>
     </header>
 
     <slot />
 
-    <footer class="remate contenedor">
-      <div>
-        <p>© {year} Víctor Hugo Gómez Flores</p>
-        <p>Hecho en México</p>
+    <footer class="pie">
+      <div class="contenedor">
+        <nav aria-label="Pie de página">
+          <a href="/#herramientas">Herramientas</a>
+          <a href="/#apps">Apps para Mac</a>
+          <a href="/android/">Apps para Android</a>
+          <a href="/partidos-de-hoy/">Partidos de hoy</a>
+          <a href="https://github.com/gomflo" rel="noopener">GitHub</a>
+        </nav>
+        <p>© {year} Víctor Hugo Gómez Flores. Hecho en México.</p>
       </div>
-      <nav aria-label="Pie de página">
-        <a href="/#herramientas" data-destino="Herramientas">Herramientas</a>
-        <a href="/#apps" data-destino="Apps">Apps para Mac</a>
-        <a href="/android/" data-astro-reload data-astro-prefetch="false">Apps para Android</a>
-        <a href="/partidos-de-hoy/" data-astro-reload data-astro-prefetch="false">Partidos de hoy</a>
-        <a href="https://github.com/gomflo" rel="noopener">GitHub</a>
-        <a href="#main-content">Volver arriba <ArrowUp size={16} aria-hidden="true" /></a>
-      </nav>
+      <div class="pie__haz" aria-hidden="true">
+        {categories.map((c) => <i data-cat={c.id} />)}
+      </div>
     </footer>
 
     <slot name="after" />
     <script>
-      import { start } from "../engine/astro";
-      import { setupMotion } from "../motion/setup";
-      start(setupMotion);
+      import "../motion/sitio";
     </script>
   </body>
 </html>
 
 <style>
   .cabecera {
-    position: relative;
-    z-index: var(--z-header);
-    border-bottom: 1px solid var(--linea);
-  }
-  .cabecera__in, .marca, nav, nav a, .remate {
     display: flex;
     align-items: center;
+    gap: clamp(0.25rem, 1vw, 0.5rem);
+    min-height: 4.5rem;
+    padding-top: env(safe-area-inset-top);
   }
-  .cabecera__in { min-height: 5rem; gap: 1.75rem; }
   .marca {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
     margin-right: auto;
-    gap: .62rem;
-    font-size: 1.55rem;
-    font-weight: 840;
-    letter-spacing: -.052em;
-  }
-  .sello {
-    width: 2rem;
-    fill: var(--marca);
-    transition: rotate .5s var(--ease-spring);
-  }
-  .marca:hover .sello { rotate: 90deg; }
-  nav { gap: clamp(1rem, 2.5vw, 2.25rem); }
-  nav a {
-    gap: .25rem;
     min-height: 2.75rem;
-    font-size: .94rem;
-    font-weight: 570;
-    letter-spacing: -.015em;
-    transition: color .2s;
+    font-size: 1.4rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
   }
-  nav a:hover, nav a[aria-current] { color: var(--acento); }
-  .cabecera__nav::after { content: ""; height: 1.4rem; border-right: 1px solid var(--linea); }
-  .tema {
+  .marca svg { width: 2.25rem; transition: scale 0.35s var(--ease-spring); }
+  .marca:active svg { scale: 0.92; }
+  nav { display: flex; }
+  nav a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: clamp(0.5rem, 1.4vw, 0.9rem);
+    font-weight: 600;
+    text-decoration: underline 0.16em transparent;
+    text-underline-offset: 0.35em;
+    transition: text-decoration-color 0.15s;
+  }
+  nav a:hover { text-decoration-color: currentColor; }
+  .redondo {
     display: grid;
     place-items: center;
-    margin: 0 -.65rem;
     width: 2.75rem;
     height: 2.75rem;
-    cursor: pointer;
     border-radius: 50%;
-    transition: background-color .2s, rotate .3s var(--ease-out);
+    transition: background-color 0.15s, scale 0.15s;
   }
-  .tema:hover { background: var(--crema-honda); rotate: -15deg; }
-  .tema :global(.sol), :global(.dark) .tema :global(.luna) { display: none; }
-  :global(.dark) .tema :global(.sol) { display: block; }
+  .redondo:hover { background: var(--crema-honda); }
+  .redondo:active { scale: 0.9; }
+  .redondo:focus-visible { border-radius: 50%; }
+  .redondo :global(.sol), :global(.dark) .redondo :global(.luna) { display: none; }
+  :global(.dark) .redondo :global(.sol) { display: block; }
+  @media (hover: hover) { .marca:hover svg { scale: 1.08; } }
+  @media (max-width: 34rem) {
+    nav a.solo-ancho { display: none; }
+    .marca { font-size: 1.2rem; gap: 0.5rem; }
+    .marca svg { width: 2rem; }
+    nav a { padding-inline: 0.4rem; font-size: 0.98rem; }
+  }
+  @media (max-width: 23rem) { .marca span { display: none; } }
 
-  .remate {
+  .pie { margin-top: clamp(3.5rem, 8vw, 6.5rem); padding-bottom: env(safe-area-inset-bottom); }
+  .pie > .contenedor {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
-    gap: 1.5rem;
-    margin-top: clamp(3rem, 7vw, 6rem);
-    padding-block: 2.5rem;
-    color: var(--gris);
-    font-size: .875rem;
-    border-top: 1px solid var(--linea);
+    gap: 0.75rem 2rem;
+    padding-bottom: 1.75rem;
   }
-  .remate nav { flex-wrap: wrap; gap: 0 1.4rem; }
-  .remate a { font-size: inherit; }
-  @media (max-width: 970px) {
-    .remate { flex-direction: column-reverse; align-items: start; }
-  }
-  @media (max-width: 720px) {
-    .cabecera__in { min-height: 4.125rem; gap: 1rem; }
-    .cabecera__nav a { font-size: .84rem; }
-    .marca { font-size: 1.26rem; gap: .35rem; }
-    .sello { width: 1.6rem; }
-    .cabecera__nav::after, .cabecera__nav .github, .cabecera__nav a[href="/#prueba"] { display: none; }
-  }
-  @media (max-width: 375px) {
-    .cabecera__in, .cabecera__nav { gap: .75rem; }
-    .marca { font-size: 1.13rem; }
-    .cabecera__nav a { font-size: .8rem; }
-  }
-  @media (max-width: 345px) {
-    .cabecera__nav a[href="/#herramientas"] { display: none; }
-  }
+  .pie nav { flex-wrap: wrap; margin-left: calc(-1 * clamp(0.5rem, 1.4vw, 0.9rem)); }
+  .pie p { color: var(--gris); font-size: var(--t-s); }
+  /* Las cinco vías se van juntas. */
+  .pie__haz { display: grid; gap: calc(var(--paso) - var(--via)); }
+  .pie__haz i { height: var(--via); background: var(--pieza); }
 </style>

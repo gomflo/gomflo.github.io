@@ -9,7 +9,7 @@ import {
   leerNumero,
   type Moneda,
 } from "@/lib/numeros-letras";
-import { Checkbox, CopyButton, InlineError, Segmented, inputClass, labelClass } from "./tool-kit";
+import { Checkbox, CopyButton, InlineError, Segmented, inputClass, labelClass, useEntrada } from "./tool-kit";
 
 type Mode = "money" | "number";
 
@@ -25,6 +25,7 @@ const contarCopia = () => {
 
 const NumberToWords = () => {
   const [input, setInput] = useState("1234.56");
+  useEntrada(setInput);
   const [mode, setMode] = useState<Mode>("money");
   const [currency, setCurrency] = useState<Moneda>("MXN");
   const [uppercase, setUppercase] = useState(true);
@@ -48,8 +49,8 @@ const NumberToWords = () => {
   }, [input, mode, currency]);
 
   return (
-    <div className="tool-view grid gap-5" role="region" aria-label="Convertir números a letras">
-      <section data-reveal className="grid gap-3">
+    <div className="tool-view grid gap-5">
+      <section className="grid gap-3">
         <label htmlFor="ntw-input" className={labelClass}>
           Cantidad
         </label>
@@ -71,7 +72,7 @@ const NumberToWords = () => {
               key={example}
               type="button"
               onClick={() => setInput(example)}
-              className="font-code hover:bg-accent focus-visible:ring-ring/50 min-h-9 cursor-pointer rounded-md border border-input bg-card px-3 text-xs transition-colors outline-none focus-visible:ring-[3px]"
+              className="hover:bg-primary hover:text-primary-foreground min-h-11 cursor-pointer rounded-full border-2 border-input bg-card px-4 font-semibold tabular-nums transition-[background-color,color,scale] duration-150 active:scale-95"
             >
               {example}
             </button>
@@ -80,7 +81,7 @@ const NumberToWords = () => {
         {result.error && <InlineError>{result.error}</InlineError>}
       </section>
 
-      <div data-reveal style={{ animationDelay: "40ms" }} className="flex flex-wrap items-center gap-x-6 gap-y-3">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <Segmented
           label="Formato"
           value={mode}
@@ -102,13 +103,13 @@ const NumberToWords = () => {
       </div>
 
       {result.text && (
-        <Card data-reveal style={{ animationDelay: "80ms" }} aria-live="polite">
+        <Card aria-live="polite">
           <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-            <CardTitle className="text-muted-foreground font-code text-sm font-normal tabular-nums">{formatted}</CardTitle>
+            <CardTitle className="text-muted-foreground font-semibold tabular-nums">{formatted}</CardTitle>
             <CopyButton value={result.text} what="la cantidad con letra" variant="default" onCopy={contarCopia} />
           </CardHeader>
           <CardContent>
-            <p className="m-0 text-xl leading-snug font-semibold text-pretty sm:text-2xl">{result.text}</p>
+            <p className="m-0 text-2xl leading-tight font-bold text-pretty sm:text-3xl">{result.text}</p>
           </CardContent>
         </Card>
       )}

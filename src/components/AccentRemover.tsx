@@ -3,12 +3,14 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useEntrada } from "./tool-kit";
 
 const removeAccents = (str: string): string =>
   str.normalize("NFD").replace(/\p{Diacritic}/gu, "");
 
 const AccentRemover = () => {
   const [input, setInput] = useState("");
+  useEntrada(setInput);
   const [isCopying, setIsCopying] = useState(false);
 
   const output = useMemo(() => removeAccents(input), [input]);
@@ -41,18 +43,14 @@ const AccentRemover = () => {
 
   return (
     <div
-      className="accent-remover grid gap-5"
-      role="region"
-      aria-label="Removedor de acentos"
+      className="tool-view grid gap-5"
     >
       <section
         className="grid gap-3"
-        data-reveal
-        style={{ animationDelay: "0ms" }}
       >
         <label
           htmlFor="accent-remover-input"
-          className="text-muted-foreground text-sm font-semibold"
+          className="text-muted-foreground font-semibold"
         >
           Texto con acentos
         </label>
@@ -66,14 +64,12 @@ const AccentRemover = () => {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           aria-label="Texto de entrada con acentos"
-          className="font-code min-w-0 resize-y text-sm transition-[border-color,box-shadow] duration-200 focus-visible:ring-(--json-result-accent)/25"
+          className="min-w-0 resize-y"
         />
       </section>
 
       {output ? (
         <Card
-          data-reveal
-          style={{ animationDelay: "80ms" }}
           className="grid gap-3 transition-shadow duration-200 focus-within:ring-2 focus-within:ring-(--json-result-accent)/20 focus-within:ring-offset-2"
           aria-live="polite"
           aria-label="Resultado sin acentos"
@@ -103,7 +99,7 @@ const AccentRemover = () => {
               onKeyDown={handleResultKeyDown}
             >
               <pre className="m-0 overflow-auto">
-                <code className="font-code text-sm whitespace-pre-wrap wrap-break-word">
+                <code className="font-sans text-lg whitespace-pre-wrap wrap-break-word">
                   {output}
                 </code>
               </pre>

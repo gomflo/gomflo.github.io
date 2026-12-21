@@ -5,7 +5,7 @@ import { diffLines, type DiffLine } from "@/lib/diff";
 import { GitCompare } from "lucide-react";
 
 const inputBaseClass =
-  "font-code min-h-[44px] w-full rounded-xl border border-solid border-input bg-card px-3 py-2 text-xs shadow-xs transition-[color,box-shadow] duration-200 outline-none placeholder:text-muted-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:border-ring dark:bg-input/30 dark:focus-visible:ring-ring/50 resize-y min-w-0";
+  "font-code w-full resize-y min-w-0";
 
 export default function DiffViewer() {
   const [textLeft, setTextLeft] = useState("");
@@ -29,19 +29,15 @@ export default function DiffViewer() {
 
   return (
     <div
-      className="diff-viewer grid gap-5"
-      role="region"
-      aria-label="Comparar texto o JSON"
+      className="tool-view grid gap-5"
     >
       <section
         className="grid gap-6 sm:grid-cols-2"
         aria-labelledby="diff-inputs-heading"
-        data-reveal
-        style={{ animationDelay: "0ms" }}
       >
         <h2
           id="diff-inputs-heading"
-          className="text-muted-foreground text-sm font-semibold sm:col-span-2"
+          className="text-muted-foreground font-semibold sm:col-span-2"
         >
           Bloques a comparar
         </h2>
@@ -84,8 +80,6 @@ export default function DiffViewer() {
       {diffResult.length > 0 && (textLeft !== "" || textRight !== "") && (
         <Card
           className=""
-          data-reveal
-          style={{ animationDelay: "120ms" }}
         >
           <CardContent className="pt-6">
             <div className="mb-3 flex flex-wrap items-center gap-3">
@@ -102,7 +96,7 @@ export default function DiffViewer() {
               </p>
             </div>
             <div
-              className="diff-output overflow-x-auto rounded-xl border border-border bg-(--diff-bg)"
+              className="diff-output overflow-x-auto rounded-3xl p-2 bg-(--diff-bg)"
               role="figure"
               aria-label="Resultado del diff"
             >

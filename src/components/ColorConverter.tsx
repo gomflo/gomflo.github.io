@@ -9,7 +9,7 @@ import {
   toRgbString,
   type Rgba,
 } from "@/lib/color";
-import { InlineError, ResultRow, inputClass, labelClass } from "./tool-kit";
+import { InlineError, ResultRow, inputClass, labelClass, useEntrada } from "./tool-kit";
 
 const WHITE: Rgba = { r: 255, g: 255, b: 255, a: 1 };
 const BLACK: Rgba = { r: 0, g: 0, b: 0, a: 1 };
@@ -19,7 +19,7 @@ const Verdict = ({ ratio, min, label }: { ratio: number; min: number; label: str
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold",
+        "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold",
         pass ? "bg-acento/15 text-foreground" : "bg-destructive/15 text-destructive"
       )}
     >
@@ -33,8 +33,8 @@ const ContrastCard = ({ color, against, name }: { color: Rgba; against: Rgba; na
   const bg = toHexString({ ...color, a: 1 });
   const fg = toHexString(against);
   return (
-    <div className="grid gap-3 rounded-2xl border border-border bg-card p-4">
-      <div className="grid min-h-20 place-items-center rounded-xl px-3 text-center" style={{ background: bg, color: fg }}>
+    <div className="grid gap-3 rounded-3xl bg-card p-4">
+      <div className="grid min-h-24 place-items-center rounded-2xl px-3 text-center text-xl font-bold" style={{ background: bg, color: fg }}>
         <span className="text-lg font-bold">Texto {name}</span>
       </div>
       <div className="flex items-baseline justify-between gap-2">
@@ -52,6 +52,7 @@ const ContrastCard = ({ color, against, name }: { color: Rgba; against: Rgba; na
 
 const ColorConverter = () => {
   const [input, setInput] = useState("#2340b8");
+  useEntrada(setInput);
   const color = useMemo(() => parseColor(input), [input]);
   const [last, setLast] = useState<Rgba>({ r: 35, g: 64, b: 184, a: 1 });
   const shown = color ?? last;
@@ -63,14 +64,14 @@ const ColorConverter = () => {
   const hex = toHexString(shown);
 
   return (
-    <div className="tool-view grid gap-5" role="region" aria-label="Conversor de colores">
-      <section data-reveal className="grid gap-3">
+    <div className="tool-view grid gap-5">
+      <section className="grid gap-3">
         <label htmlFor="color-input" className={labelClass}>
           Color en HEX, RGB, HSL, OKLCH o nombre CSS
         </label>
         <div className="flex gap-3">
           <label
-            className="focus-within:ring-ring/50 relative size-11 shrink-0 cursor-pointer overflow-hidden rounded-xl border border-input shadow-xs focus-within:ring-[3px]"
+            className="focus-within:outline-acento relative size-13 shrink-0 cursor-pointer overflow-hidden rounded-full border-3 border-input outline-offset-2 focus-within:outline-3"
             style={{ background: hex }}
           >
             <span className="sr-only">Elegir color con el selector</span>
@@ -97,21 +98,21 @@ const ColorConverter = () => {
         )}
       </section>
 
-      <section data-reveal style={{ animationDelay: "40ms" }} className="grid gap-4 sm:grid-cols-[minmax(0,14rem)_1fr]">
+      <section className="grid gap-4 sm:grid-cols-[minmax(0,14rem)_1fr]">
         <div
           aria-hidden
-          className="min-h-36 rounded-2xl border border-border shadow-xs transition-colors duration-200"
+          className="min-h-36 rounded-3xl transition-colors duration-200"
           style={{ background: toRgbString(shown) }}
         />
         <div className="grid content-start gap-1" aria-live="polite">
-          <ResultRow label="HEX" value={hex} />
-          <ResultRow label="RGB" value={toRgbString(shown)} />
-          <ResultRow label="HSL" value={toHslString(shown)} />
-          <ResultRow label="OKLCH" value={toOklchString(shown)} />
+          <ResultRow codigo label="HEX" value={hex} />
+          <ResultRow codigo label="RGB" value={toRgbString(shown)} />
+          <ResultRow codigo label="HSL" value={toHslString(shown)} />
+          <ResultRow codigo label="OKLCH" value={toOklchString(shown)} />
         </div>
       </section>
 
-      <section data-reveal style={{ animationDelay: "80ms" }} className="grid gap-3" aria-labelledby="contrast-heading">
+      <section className="grid gap-3" aria-labelledby="contrast-heading">
         <h3 id="contrast-heading" className="text-lg font-bold">
           Contraste WCAG
         </h3>

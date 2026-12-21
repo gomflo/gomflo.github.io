@@ -41,35 +41,35 @@ const UserAgent = () => {
 
   return (
     <div
-      className="user-agent-view grid gap-5"
-      role="region"
-      aria-label="User Agent del navegador"
+      className="tool-view grid gap-5"
     >
       <Card
-        data-reveal
-        style={{ animationDelay: "0ms" }}
-        className="grid gap-3 transition-shadow duration-200 focus-within:ring-2 focus-within:ring-(--json-result-accent)/20 focus-within:ring-offset-2"
+        className="grid gap-3 transition-shadow duration-200 "
         aria-live="polite"
         aria-busy={!userAgent}
       >
         <CardContent className="pt-6">
-          <span className="text-muted-foreground text-sm font-semibold">
+          <span className="text-muted-foreground font-semibold">
             User Agent
           </span>
           <div
             role="region"
             tabIndex={0}
             aria-label="User Agent del navegador. Enter o espacio para seleccionar todo"
-            className="min-h-12 w-full cursor-text select-all rounded-md border border-transparent px-1 py-2 transition-shadow duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--json-result-accent)/30 focus-visible:ring-offset-2"
+            className="min-h-12 w-full cursor-text select-all rounded-md py-2"
             onKeyDown={handleResultKeyDown}
           >
-            <pre className="font-code m-0 w-full whitespace-pre-wrap wrap-break-word text-sm text-foreground">
-              {userAgent || "Cargando…"}
+            <pre className="font-code m-0 w-full whitespace-pre-wrap wrap-break-word text-lg text-foreground">
+              {/* Mientras llega, un texto invisible del mismo largo: nada se mueve al aparecer. */}
+              {userAgent || (
+                <span className="invisible">
+                  Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36
+                </span>
+              )}
             </pre>
           </div>
           <Button
             type="button"
-            variant="outline"
             onClick={handleCopy}
             disabled={!userAgent || isCopying}
             aria-label={isCopying ? "Copiando…" : "Copiar User Agent al portapapeles"}

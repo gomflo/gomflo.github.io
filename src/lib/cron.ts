@@ -75,133 +75,71 @@ export function buildCron(f: CronFields): string {
   return `${f.minute} ${f.hour} ${f.dayOfMonth} ${f.month} ${f.dayOfWeek}`;
 }
 
+const lista = (partes: string[]) =>
+  partes.length < 2 ? partes.join("") : `${partes.slice(0, -1).join(", ")} y ${partes[partes.length - 1]}`;
+const paso = (campo: string) => campo.match(/^\*\/(\d+)$/)?.[1];
+const numeros = (campo: string) => (/^\d+(,\d+)*$/.test(campo) ? campo.split(",").map(Number) : null);
+const dos = (n: number | string) => String(n).padStart(2, "0");
+/** "1,3-5" → "1 y 3 a 5", con cada número pasado por `nombre`. */
+const enlistar = (campo: string, nombre: (n: number) => string) =>
+  lista(campo.split(",").map((parte) => parte.split("-").map((n) => nombre(Number(n))).join(" a ")));
+
+function describirHora(minute: string, hour: string): string {
+  const cada = minute === "*" || paso(minute) === "1" ? "cada minuto" : paso(minute) ? `cada ${paso(minute)} minutos` : "";
+  const mins = numeros(minute);
+  const horas = numeros(hour);
+  const rango = hour.match(/^(\d+)-(\d+)$/);
+  const pasoHoras = paso(hour) === "1" ? undefined : paso(hour);
+  if (cada) {
+    if (hour === "*" || paso(hour) === "1") return cada;
+    if (horas?.length === 1) return `${cada}, de las ${dos(hour)}:00 a las ${dos(hour)}:59`;
+    if (rango) return `${cada}, de las ${dos(rango[1])}:00 a las ${dos(rango[2])}:59`;
+    return pasoHoras ? `${cada}, una de cada ${pasoHoras} horas` : `${cada}, en las horas ${enlistar(hour, dos)}`;
+  }
+  if (mins && horas && mins.length * horas.length <= 6) {
+    return `a las ${lista(horas.flatMap((h) => mins.map((m) => `${dos(h)}:${dos(m)}`)))}`;
+  }
+  if (mins?.length === 1 && rango) return `cada hora, de las ${dos(rango[1])}:${dos(minute)} a las ${dos(rango[2])}:${dos(minute)}`;
+  const enMinuto = mins?.length === 1 ? `en el minuto ${mins[0]}` : `en los minutos ${enlistar(minute, String)}`;
+  if (hour === "*" || paso(hour) === "1") return `cada hora, ${enMinuto}`;
+  return pasoHoras ? `cada ${pasoHoras} horas, ${enMinuto}` : `${enMinuto} de las horas ${enlistar(hour, dos)}`;
+}
+
 /**
  * Describe en español cuándo se ejecutará la expresión cron.
+ * Con día del mes y día de la semana a la vez, cron corre cuando se cumple cualquiera de los dos.
  */
-export function cronToHuman(fields: CronFields): string {
-  const { minute, hour, dayOfMonth, month, dayOfWeek } = fields;
-  const everyMinute = minute === "*";
-  const everyHour = hour === "*";
-  const everyDom = dayOfMonth === "*";
-  const everyMonth = month === "*";
-  const everyDow = dayOfWeek === "*";
+export function cronToHuman({ minute, hour, dayOfMonth, month, dayOfWeek }: CronFields): string {
+  const mes = (n: number) => MESES[n - 1] ?? String(n);
+  const dia = (n: number) => DIAS_SEMANA[n % 7] ?? String(n);
+  // "lunes" ya termina en s; "sábado" y "domingo" llevan plural.
+  const dias = (n: number) => dia(n).replace(/o$/, "os");
 
-  const minDesc = describeMinute(minute);
-  const hourDesc = describeHour(hour);
-  const domDesc = describeDayOfMonth(dayOfMonth);
-  const monthDesc = describeMonth(month);
-  const dowDesc = describeDayOfWeek(dayOfWeek);
+  const enMes =
+    month === "*" || paso(month) === "1" ? "" : paso(month) ? `cada ${paso(month)} meses` : month.includes("-") && !month.includes(",") ? `de ${enlistar(month, mes)}` : `en ${enlistar(month, mes)}`;
 
-  if (everyMinute && everyHour && everyDom && everyMonth && everyDow) {
-    return "Cada minuto.";
+  const partes: string[] = [];
+  if (dayOfMonth !== "*") {
+    const deMes = enMes ? "" : " de cada mes";
+    partes.push(
+      paso(dayOfMonth)
+        ? paso(dayOfMonth) === "1" ? "todos los días" : `cada ${paso(dayOfMonth)} días`
+        : /^\d+$/.test(dayOfMonth) ? `el día ${dayOfMonth}${deMes}`
+        : /^\d+-\d+$/.test(dayOfMonth) ? `del ${dayOfMonth.replace("-", " al ")}${deMes}`
+        : `los días ${enlistar(dayOfMonth, String)}${deMes}`,
+    );
   }
-  if (!everyMinute && everyHour && everyDom && everyMonth && everyDow) {
-    return `Cada hora, en el minuto ${minDesc}.`;
+  if (dayOfWeek !== "*") {
+    partes.push(
+      paso(dayOfWeek)
+        ? `cada ${paso(dayOfWeek)} días de la semana`
+        : /^\d+-\d+$/.test(dayOfWeek) ? `de ${enlistar(dayOfWeek, dia)}` : `los ${enlistar(dayOfWeek, dias)}`,
+    );
   }
-  if (everyMinute && !everyHour && everyDom && everyMonth && everyDow) {
-    return `Cada hora, a las ${hourDesc}.`;
-  }
-
-  const timeStr =
-    everyHour && everyMinute
-      ? ""
-      : everyHour
-        ? `en el minuto ${minDesc}`
-        : everyMinute
-          ? `a las ${hourDesc}`
-          : `a las ${hourDesc}:${minDesc}`;
-
-  if (everyDom && everyMonth && everyDow) {
-    return timeStr ? `Todos los días ${timeStr}.` : "Cada minuto.";
-  }
-
-  let dayPart: string;
-  if (!everyDom && everyMonth && everyDow) {
-    dayPart = `el día ${domDesc} de cada mes`;
-  } else if (everyDom && everyMonth && !everyDow) {
-    dayPart = `cada ${dowDesc}`;
-  } else if (!everyDom && everyMonth && !everyDow) {
-    dayPart = `el día ${domDesc} de cada mes (solo si es ${dowDesc})`;
-  } else if (everyDom && !everyMonth && everyDow) {
-    dayPart = `todos los días en ${monthDesc}`;
-  } else if (everyDom && !everyMonth && !everyDow) {
-    dayPart = `cada ${dowDesc} en ${monthDesc}`;
-  } else if (!everyDom && !everyMonth && everyDow) {
-    dayPart = `el día ${domDesc} de ${monthDesc}`;
-  } else {
-    dayPart = `el día ${domDesc} de ${monthDesc}`;
-  }
-
-  const timeSuffix = timeStr ? ` ${timeStr}` : "";
-  return `Se ejecuta ${dayPart}${timeSuffix}.`;
-}
-
-function describeMinute(m: string): string {
-  if (m === "*") return "*";
-  if (/^\d+$/.test(m)) return m.padStart(2, "0");
-  if (m === "0") return "00";
-  return m;
-}
-
-function describeHour(h: string): string {
-  if (h === "*") return "*";
-  if (/^\d+$/.test(h)) return h.padStart(2, "0");
-  return h;
-}
-
-function describeDayOfMonth(d: string): string {
-  if (d === "*") return "cada día";
-  const n = parseInt(d, 10);
-  if (!Number.isNaN(n)) {
-    if (n === 1) return "1";
-    return `día ${n}`;
-  }
-  if (d.includes("-")) {
-    const [a, b] = d.split("-").map((x) => x.trim());
-    return `del ${a} al ${b}`;
-  }
-  if (d.includes("/")) {
-    const [range, step] = d.split("/");
-    return `cada ${step} días${range !== "*" ? ` (${range})` : ""}`;
-  }
-  return d;
-}
-
-function describeMonth(m: string): string {
-  if (m === "*") return "cada mes";
-  if (/^\d+$/.test(m)) {
-    const n = parseInt(m, 10);
-    return MESES[n - 1] ?? m;
-  }
-  if (m.includes(",")) {
-    const nums = m.split(",").map((x) => parseInt(x.trim(), 10));
-    return nums.map((n) => MESES[n - 1]).join(", ");
-  }
-  if (m.includes("-")) {
-    const [a, b] = m.split("-").map((x) => parseInt(x.trim(), 10));
-    return `de ${MESES[a - 1]} a ${MESES[b - 1]}`;
-  }
-  return m;
-}
-
-function describeDayOfWeek(d: string): string {
-  if (d === "*") return "cualquier día";
-  const mapDay = (n: number) => DIAS_SEMANA[n === 7 ? 0 : n] ?? String(n);
-  if (/^\d+$/.test(d)) {
-    const n = parseInt(d, 10);
-    return mapDay(n);
-  }
-  if (d === "1-5") return "lunes a viernes";
-  if (d === "0-6") return "todos los días de la semana";
-  if (d.includes(",")) {
-    const nums = d.split(",").map((x) => mapDay(parseInt(x.trim(), 10)));
-    return nums.join(", ");
-  }
-  if (d.includes("-")) {
-    const [a, b] = d.split("-").map((x) => parseInt(x.trim(), 10));
-    return `de ${mapDay(a)} a ${mapDay(b)}`;
-  }
-  return d;
+  const tiempo = describirHora(minute, hour);
+  const cuando = partes.join(" o ") || (/^a las/.test(tiempo) ? "todos los días" : "");
+  const frase = [tiempo, cuando, enMes].filter(Boolean).join(", ");
+  return `${frase.charAt(0).toUpperCase()}${frase.slice(1)}.`;
 }
 
 /**

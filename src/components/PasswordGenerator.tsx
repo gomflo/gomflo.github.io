@@ -51,13 +51,13 @@ const PasswordGenerator = () => {
     setLength(Number.isFinite(value) ? Math.min(MAX, Math.max(MIN, Math.round(value))) : MIN);
 
   return (
-    <div className="tool-view grid gap-5" role="region" aria-label="Generador de contraseñas">
-      <Card data-reveal className="gap-4">
+    <div className="tool-view grid gap-5">
+      <Card className="gap-4">
         <CardContent className="grid gap-4">
           <output
             aria-live="polite"
             aria-label="Contraseña generada"
-            className="font-code min-h-[3.5rem] rounded-xl bg-muted px-4 py-3 text-lg leading-relaxed break-all select-all sm:text-xl"
+            className="font-code flex min-h-[2lh] items-center text-2xl leading-snug font-semibold break-all select-all sm:text-4xl sm:leading-snug"
           >
             {password}
           </output>
@@ -72,7 +72,7 @@ const PasswordGenerator = () => {
                 <span
                   key={level}
                   className={cn(
-                    "h-1.5 rounded-md transition-colors duration-300",
+                    "h-2 rounded-full transition-colors duration-300",
                     level <= strength.level ? STRENGTH_COLORS[strength.level] : "bg-muted"
                   )}
                 />
@@ -90,7 +90,7 @@ const PasswordGenerator = () => {
         </CardContent>
       </Card>
 
-      <section data-reveal style={{ animationDelay: "80ms" }} className="grid gap-5 sm:grid-cols-2" aria-label="Opciones">
+      <section className="grid gap-5 sm:grid-cols-2" aria-label="Opciones">
         <div className="grid content-start gap-3">
           <label htmlFor="password-length" className={labelClass}>
             Longitud

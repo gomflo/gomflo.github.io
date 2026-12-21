@@ -1,0 +1,134 @@
+/* Lo que usan las herramientas de React: Tailwind y los nombres de shadcn, sobre los tokens de base.css. */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@source "../components/*.{tsx,astro}";
+@source "../components/ui";
+@source "../lib";
+@source "../pages/{garabato,guardadito,canica,tiliches}";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --color-success: #00803f;
+  --color-warning: #a34700;
+  --color-danger: var(--peligro);
+  --json-result-accent: var(--acento);
+  --diff-accent: var(--acento);
+  --diff-bg: var(--panel);
+  --diff-add: oklch(0.45 0.15 145);
+  --diff-add-bg: oklch(0.92 0.06 145 / 0.45);
+  --diff-remove: oklch(0.52 0.2 25);
+  --diff-remove-bg: oklch(0.94 0.05 25 / 0.5);
+
+  --background: var(--crema);
+  --foreground: var(--tinta);
+  --card: var(--panel);
+  --card-foreground: var(--tinta);
+  --popover: var(--panel);
+  --popover-foreground: var(--tinta);
+  --primary: var(--tinta);
+  --primary-foreground: var(--crema);
+  --secondary: var(--crema-honda);
+  --secondary-foreground: var(--tinta);
+  --muted: var(--crema-honda);
+  --muted-foreground: var(--gris);
+  --accent: var(--crema-honda);
+  --accent-foreground: var(--tinta);
+  --destructive: var(--peligro);
+  --destructive-foreground: #ffffff;
+  --border: var(--linea);
+  --input: var(--tinta);
+  --ring: var(--acento);
+  --ring-offset: var(--crema);
+}
+.dark {
+  --color-success: #4ade80;
+  --color-warning: #fbbf24;
+  --diff-add: oklch(0.72 0.15 145);
+  --diff-add-bg: oklch(0.32 0.08 145 / 0.45);
+  --diff-remove: oklch(0.72 0.17 25);
+  --diff-remove-bg: oklch(0.32 0.09 25 / 0.45);
+  --destructive-foreground: #16171a;
+}
+
+@theme inline {
+  --text-xs: var(--t-xs);
+  --text-sm: var(--t-s);
+  --radius-xs: 0.375rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.125rem;
+  --radius-3xl: 1.25rem;
+  --radius-4xl: 1.5rem;
+  --color-pieza: var(--pieza);
+  --color-acento: var(--acento);
+  --color-tinta: var(--tinta);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset: var(--ring-offset);
+}
+
+@layer base {
+  *, ::before, ::after { border-color: var(--border); }
+}
+
+/*
+ * El panel de trabajo se tiñe con el color de la línea y los controles son los de la portada:
+ * blanco con contorno de tinta. Va sin capa para ganarle a las clases sueltas de cada herramienta.
+ */
+.tool-body {
+  --crema-honda: color-mix(in oklab, var(--pieza) 17%, var(--crema));
+  --linea: color-mix(in oklab, var(--pieza) 24%, var(--crema));
+  --gris: color-mix(in oklab, var(--tinta) 72%, var(--crema));
+  --muted: var(--crema-honda);
+  --secondary: var(--crema-honda);
+  --accent: var(--crema-honda);
+  --border: var(--linea);
+  --muted-foreground: var(--gris);
+  --card: var(--panel);
+}
+.dark .tool-body { --panel: color-mix(in oklab, var(--pieza) 5%, #0b0c0e); }
+
+.tool-body :where(textarea, select, [data-slot="select-trigger"], input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"])) {
+  min-height: 3.25rem;
+  padding: 0.65rem 1.1rem;
+  border: 0.1875rem solid var(--tinta);
+  border-radius: 1.25rem;
+  background-color: var(--panel);
+  color: var(--tinta);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.tool-body :where(textarea, select, [data-slot="select-trigger"], input):not([class*="text-lg"], [class*="text-xl"], [type="checkbox"], [type="radio"]) { font-size: 1.0625rem; line-height: 1.5; }
+.tool-body textarea { min-height: 9rem; }
+.tool-body :is(textarea, select, input, [data-slot="select-trigger"])::placeholder { color: var(--gris); opacity: 1; }
+.tool-body :is(textarea, select, [data-slot="select-trigger"], input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"])):focus-visible {
+  border-color: var(--pieza);
+  box-shadow: 0 0 0 0.25rem color-mix(in oklab, var(--pieza) 30%, transparent);
+}
+.tool-body [aria-invalid="true"] { border-color: var(--peligro); }
+.tool-body :is(button, [data-slot="button"]):focus-visible { outline: 3px solid var(--acento); outline-offset: 3px; }
+.tool-body input[type="range"] { accent-color: var(--pieza); }
+.tool-body ::-webkit-scrollbar { width: 0.75rem; height: 0.75rem; }
+.tool-body ::-webkit-scrollbar-thumb { border: 0.2rem solid var(--panel); border-radius: 1rem; background: var(--linea-fuerte); }

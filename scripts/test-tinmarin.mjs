@@ -230,7 +230,7 @@ async function office(browser) {
   await click("Cerrar");
   await click("Nueva ronda");
   await page.reload();
-  await button("Girar ruleta").waitFor();
+  await page.locator(".tm-girar:enabled").waitFor();
   assert.equal((await data()).wheel.awarded, 0);
   assert.equal((await data()).wheel.name, "Rifa del equipo");
   await click("Resultados");
@@ -444,10 +444,9 @@ async function catalog(browser) {
   const { page, end } = await session(browser);
   await page.goto(origin + "/");
   await page.waitForLoadState("load");
-  await page.locator("#buscador").fill("tombola");
-  const card = page.locator('[data-pieza]:visible a[href="/tinmarin/"]');
+  await page.locator("#campo").fill("tombola");
+  const card = page.locator("#respuestas a[href='/tinmarin/']").first();
   await card.waitFor();
-  assert.equal(await page.locator("[data-pieza]:visible").count(), 1);
   await card.click();
   await page.locator(".tm-girar:enabled").waitFor();
   assert.equal(page.url(),origin + canonical);

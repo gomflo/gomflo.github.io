@@ -11,6 +11,7 @@
  * Canica no cancela nada, no ve el banco ni hace cumplir la ley: no lo digas.
  * La lógica y sus pruebas están en src/lib/suscripciones.ts (npm test).
  */
+import "@/styles/guia.css";
 import ToolLayout, { type Faq } from "../../layouts/ToolLayout.astro";
 import { EJEMPLO, PERIODICIDADES, alAnio, alMes, totales, type Renglon } from "@/lib/suscripciones";
 import { CANICA_EN_PLAY, canicaPlay } from "@/lib/canica";
@@ -162,8 +163,8 @@ const faq: Faq[] = [
       </template>
 
       <div class="sx-acciones">
-        <button type="button" class="sx-boton" data-agregar>Agregar suscripción</button>
-        <button type="button" class="sx-boton sx-boton--suave" data-limpiar>Empezar de cero</button>
+        <button type="button" class="boton" data-agregar>Agregar suscripción</button>
+        <button type="button" class="boton boton--linea" data-limpiar>Empezar de cero</button>
       </div>
     </form>
 
@@ -186,7 +187,7 @@ const faq: Faq[] = [
     </nav>
 
     <section aria-labelledby="ley">
-      <h2 id="ley" class="titular guia__titulo">Qué dice la ley desde el 13 de diciembre de 2025</h2>
+      <h2 id="ley" class="parada">Qué dice la ley desde el 13 de diciembre de 2025</h2>
       <p>
         El 12 de diciembre de 2025 se publicó en el Diario Oficial de la Federación un decreto que agregó las fracciones VIII y
         IX al artículo 76 Bis de la Ley Federal de Protección al Consumidor. El decreto dice: «El presente Decreto entrará en
@@ -216,7 +217,7 @@ const faq: Faq[] = [
         de la ley en la <a class="enlace" href={LFPC} rel="noopener">Cámara de Diputados</a>.
       </p>
       <p>En palabras sencillas, el proveedor de un servicio con cobro automático tiene que:</p>
-      <ul class="guia__lista">
+      <ul class="lista">
         <li>Decirte con claridad que te cobrará solo, cada cuánto, cuánto y en qué fecha.</li>
         <li>Pedir tu consentimiento expreso para esos cobros.</li>
         <li>Si el contrato se renueva solo, avisarte al menos cinco días naturales antes y dejarte cancelar sin penalización.</li>
@@ -245,15 +246,15 @@ const faq: Faq[] = [
     </section>
 
     <section aria-labelledby="pasos">
-      <h2 id="pasos" class="titular guia__titulo">Cómo cancelar una suscripción, paso a paso</h2>
+      <h2 id="pasos" class="parada">Cómo cancelar una suscripción, paso a paso</h2>
       <p>
         Primero averigua dónde la pagas: en la tienda de apps del teléfono o directo al servicio. Cancélala ahí mismo; si no
         aparece en la tienda, la pagas directo.
       </p>
 
-      <h3 class="titular guia__sub">Si la pagas en la tienda de apps</h3>
+      <h3 class="guia__sub">Si la pagas en la tienda de apps</h3>
       <p><strong>En Android, en Google Play:</strong></p>
-      <ol class="guia__pasos">
+      <ol class="lista">
         <li>Abre Google Play y toca tu foto de perfil, arriba a la derecha.</li>
         <li>Entra a <strong>Pagos y suscripciones</strong> y luego a <strong>Suscripciones</strong>.</li>
         <li>Elige la suscripción y toca <strong>Cancelar suscripción</strong>.</li>
@@ -268,8 +269,8 @@ const faq: Faq[] = [
         Cancelar suscripción (<a class="enlace" href={APPLE_AYUDA} rel="noopener">ayuda de Apple</a>).
       </p>
 
-      <h3 class="titular guia__sub">Si la pagas directo al servicio</h3>
-      <ol class="guia__pasos">
+      <h3 class="guia__sub">Si la pagas directo al servicio</h3>
+      <ol class="lista">
         <li>Entra a tu cuenta, de preferencia desde su página web: a veces la app no trae la opción de cancelar.</li>
         <li>Busca una sección que se llame Cuenta, Suscripción, Membresía, Plan o Facturación.</li>
         <li>Cancela y lee hasta qué fecha sigues teniendo el servicio.</li>
@@ -277,7 +278,7 @@ const faq: Faq[] = [
         <li>Si no encuentras cómo, escríbeles por el chat o por correo, para que quede por escrito que pediste cancelar.</li>
       </ol>
 
-      <h3 class="titular guia__sub">Desde el banco, como último recurso</h3>
+      <h3 class="guia__sub">Desde el banco, como último recurso</h3>
       <p>
         Si ya cancelaste y te siguen cobrando, o no reconoces un cargo, llama a tu banco o entra a su app y pide la aclaración
         del cargo. Muchos bancos dejan apagar la tarjeta o cambiar la tarjeta digital, y eso puede frenar los cobros nuevos.
@@ -290,8 +291,8 @@ const faq: Faq[] = [
     </section>
 
     <section aria-labelledby="siguen-cobrando">
-      <h2 id="siguen-cobrando" class="titular guia__titulo">Qué hacer si te siguen cobrando</h2>
-      <ol class="guia__pasos">
+      <h2 id="siguen-cobrando" class="parada">Qué hacer si te siguen cobrando</h2>
+      <ol class="lista">
         <li>
           Junta las pruebas: la confirmación de que cancelaste (o de que lo pediste), los estados de cuenta con los cobros y
           las capturas de pantalla.
@@ -315,8 +316,8 @@ const faq: Faq[] = [
     </section>
 
     <section aria-labelledby="prueba-gratis">
-      <h2 id="prueba-gratis" class="titular guia__titulo">Cómo no olvidar una prueba gratis</h2>
-      <ul class="guia__lista">
+      <h2 id="prueba-gratis" class="parada">Cómo no olvidar una prueba gratis</h2>
+      <ul class="lista">
         <li>El mismo día que la activas, anota cuándo termina y cuánto te cobrarán después.</li>
         <li>
           Ponte un recordatorio dos días antes de que termine, no el mismo día: así te da tiempo de decidir y de cancelar con
@@ -335,13 +336,14 @@ const faq: Faq[] = [
     </section>
 
     <section class="puente" aria-labelledby="canica-heading">
-      <h2 id="canica-heading" class="titular puente__titulo">Todos tus cobros en un solo lugar</h2>
-      <p class="puente__texto">
+      <img src="/img/android/canica/icono-160.webp" width="160" height="160" alt="" loading="lazy" decoding="async" />
+      <h2 id="canica-heading">Todos tus cobros en un solo lugar</h2>
+      <p>
         <strong>Canica</strong> es una app para Android para llevar tus suscripciones. Anotas cada una, de cualquier servicio,
         con su monto y su fecha de cobro, y te dice cuánto pagas al mes y al año. Te avisa antes de cada cobro (el mismo día,
         uno o tres días antes) y dos días antes de que termine una prueba gratis.
       </p>
-      <p class="puente__texto">
+      <p>
         Canica no cancela nada por ti ni ve tu banco: cancelar se hace en cada servicio, con los pasos de arriba. Cuando ya la
         cancelaste, la marcas y lleva la cuenta de lo que llevas ahorrado. Sin cuenta, sin anuncios y sin permiso de internet;
         Canica Pro es un solo pago.
@@ -349,7 +351,7 @@ const faq: Faq[] = [
       {
         CANICA_EN_PLAY ? (
           <a
-            class="puente__boton"
+            class="boton"
             href={canicaPlay("cancelar-suscripcion")}
             rel="noopener"
             data-umami-event="play-canica"
@@ -358,10 +360,10 @@ const faq: Faq[] = [
             Bájala en Google Play
           </a>
         ) : (
-          <p class="puente__estado">Muy pronto en Google Play.</p>
+          <strong>Muy pronto en Google Play.</strong>
         )
       }
-      <a class="enlace puente__mas" href="/canica/">Qué hace Canica</a>
+      <a class="enlace" href="/canica/">Qué hace Canica</a>
     </section>
   </div>
 </ToolLayout>
@@ -477,8 +479,7 @@ const faq: Faq[] = [
     calcular();
   }
 
-  // Con ClientRouter los scripts del bundle corren una vez: astro:page-load corre en cada visita.
-  document.addEventListener("astro:page-load", iniciar);
+  iniciar();
 </script>
 
 <style>
@@ -668,38 +669,6 @@ const faq: Faq[] = [
     gap: 0.5rem;
   }
 
-  .sx-boton {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 0 1.125rem;
-    background: var(--tinta);
-    color: var(--crema);
-    font: inherit;
-    font-weight: 700;
-    border: 2px solid var(--tinta);
-    border-radius: 0.875rem;
-    cursor: pointer;
-    transition:
-      background-color 0.2s var(--ease-soft),
-      color 0.2s var(--ease-soft),
-      scale 0.2s var(--ease-soft);
-  }
-  .sx-boton--suave {
-    background: transparent;
-    color: var(--tinta);
-  }
-  .sx-boton:active {
-    scale: 0.97;
-  }
-  @media (hover: hover) {
-    .sx-boton:hover {
-      background: var(--pieza);
-      color: var(--tinta-fija);
-      border-color: var(--pieza);
-    }
-  }
-
   .sx-resultado {
     display: grid;
     gap: 0.5rem;
@@ -710,7 +679,7 @@ const faq: Faq[] = [
   .sx-ahorro {
     margin: 0;
     padding: 1rem 1.25rem 1.125rem;
-    border-radius: 1rem;
+    border-radius: 1.5rem;
   }
 
   .sx-total {
@@ -739,7 +708,7 @@ const faq: Faq[] = [
 
   .sx-ahorro {
     background: var(--pieza);
-    color: var(--tinta-fija);
+    color: var(--sobre);
     line-height: 1.4;
   }
   .sx-ahorro[hidden] {
@@ -769,146 +738,5 @@ const faq: Faq[] = [
     display: flex;
     align-items: center;
     font-weight: 600;
-  }
-
-  /* ---------- La guía ---------- */
-
-  .guia {
-    display: grid;
-    gap: clamp(2.25rem, 5vw, 3.25rem);
-    margin-top: clamp(3rem, 7vw, 5rem);
-  }
-
-  .guia p,
-  .guia li {
-    max-width: 66ch;
-    line-height: 1.55;
-  }
-
-  .guia > section > p {
-    margin: 0 0 0.75rem;
-  }
-
-  .guia__indice {
-    display: grid;
-    gap: 0.5rem;
-    padding: 1rem 1.25rem;
-    border: 2px solid var(--tinta);
-    border-radius: var(--radio-pieza);
-  }
-  .guia__indice p {
-    margin: 0;
-  }
-  .guia__indice ol {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1.25rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .guia__indice a {
-    display: inline-block;
-    padding-block: 0.6rem;
-    font-weight: 700;
-  }
-
-  .guia__titulo {
-    margin: 0 0 0.9rem;
-    font-size: clamp(1.375rem, 1.15rem + 0.9vw, 1.875rem);
-    line-height: 1.05;
-    scroll-margin-top: 1rem;
-  }
-
-  .guia__sub {
-    margin: 1.75rem 0 0.6rem;
-    font-size: 1.25rem;
-    line-height: 1.1;
-  }
-
-  .guia__pasos,
-  .guia__lista {
-    display: grid;
-    gap: 0.4rem;
-    margin: 0 0 0.75rem;
-    padding-left: 1.4rem;
-    list-style: decimal;
-  }
-  .guia__lista {
-    list-style: disc;
-  }
-
-  .cita {
-    display: grid;
-    gap: 0.75rem;
-    margin: 0 0 0.5rem;
-    padding: 1rem 1.25rem;
-    background: var(--crema-honda);
-    border-left: 4px solid var(--tinta);
-    border-radius: 0 1rem 1rem 0;
-  }
-  .cita p {
-    margin: 0;
-  }
-
-  .guia .cita__fuente {
-    margin-bottom: 1.25rem;
-    color: var(--gris);
-    font-size: var(--t-s);
-  }
-
-  .guia .guia__aviso {
-    margin: 1.25rem 0 0;
-    padding: 0.875rem 1.125rem;
-    border: 2px solid var(--tinta);
-    border-radius: 1rem;
-    font-size: var(--t-s);
-  }
-
-  /* El puente a la app: un bloque oscuro, como el de las apps del inicio. */
-  .puente {
-    display: grid;
-    gap: 0.875rem;
-    justify-items: start;
-    padding: clamp(1.125rem, 2.5vw, 1.75rem);
-    background: var(--bloque-oscuro);
-    color: var(--crema-fija);
-    border-radius: var(--radio-pieza);
-  }
-
-  .puente__titulo {
-    margin: 0;
-    font-size: clamp(1.375rem, 1.15rem + 0.9vw, 1.875rem);
-    line-height: 1.05;
-  }
-
-  .guia .puente__texto {
-    margin: 0;
-  }
-
-  .puente__estado {
-    margin: 0;
-    font-weight: 700;
-  }
-
-  .puente__boton {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 0 1.25rem;
-    background: var(--pieza);
-    color: var(--tinta-fija);
-    font-weight: 700;
-    text-decoration: none;
-    border-radius: 0.875rem;
-  }
-
-  .puente__mas {
-    font-weight: 700;
-  }
-  @media (hover: hover) {
-    .puente__mas:hover {
-      color: var(--tinta-fija);
-    }
   }
 </style>

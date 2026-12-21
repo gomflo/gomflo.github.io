@@ -1,0 +1,13 @@
+---
+/**
+ * Pictograma de una herramienta: blanco (o tinta) sobre el color de su línea, retícula de 64.
+ * Los trazos viven en pictos.json: `.h` es hueco (color de la línea) y `m-*` la parte que se mueve
+ * al apuntar (src/styles/base.css). Es decorativo: el nombre siempre va junto.
+ */
+import pictos from "./pictos.json";
+import type { ToolSlug } from "@/lib/tools";
+
+const { slug } = Astro.props as { slug: ToolSlug };
+---
+
+<svg class="picto" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true" set:html={pictos[slug]} />

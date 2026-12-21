@@ -1,16 +1,13 @@
 ---
 import { existsSync } from "node:fs";
 import Layout from "./Layout.astro";
-import Motif from "@/components/brand/Motif.astro";
+import "../styles/herramientas.css";
+import "../styles/recorrido.css";
+import Linea from "@/components/Linea.astro";
+import Preguntas, { type Faq } from "@/components/Preguntas.astro";
+import Picto from "@/components/brand/Picto.astro";
 import { ThemeAwareToaster } from "@/components/ui/sonner";
 import { getCategory, getTool, toolsIn, variantsOf, type ToolSlug, type VariantSlug } from "@/lib/tools";
-
-export interface Faq {
-  q: string;
-  a: string;
-  /** Fuentes de la respuesta (leyes, datos oficiales): salen como enlaces debajo. */
-  fuentes?: { texto: string; href: string }[];
-}
 
 interface Props {
   /** Herramienta de la página: define el dibujo, la categoría y las relacionadas. */
@@ -92,86 +89,37 @@ const structuredData = [
 const jsonLd = JSON.stringify(structuredData).replace(/</g, "\\u003c");
 ---
 
-<Layout title={metaTitle} description={description} image={image} imageAlt={heading} section="herramientas">
+<Layout title={metaTitle} description={description} image={image} imageAlt={heading}>
   <main id="main-content" class="herramienta contenedor" data-cat={tool.category} tabindex="-1">
-    <header class="cabeza" data-cabeza>
-      <div class="cabeza__texto">
-        <div class="cabeza__barra">
-          <a href="/#herramientas" class="volver" data-destino="Herramientas">
-            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M7 3L2 8l5 5M2 8h12" />
-            </svg>
-            Todas las herramientas
-          </a>
-          <span class="cabeza__cat">
-            <span class="cabeza__dibujo" data-motif-stage><Motif slug={slug} /></span>
-            {category.title}
-          </span>
+    <div class="recorrido">
+      <header class="cabeza">
+        <Picto slug={slug} />
+        <div>
+          <h1 class:list={{ largo: tituloLargo }}>{heading}</h1>
+          <p class="cabeza__entrada">{lead}</p>
         </div>
-        <h1 class:list={["cabeza__titulo", { "cabeza__titulo--largo": tituloLargo }]}>{heading}</h1>
-        <p class="cabeza__entrada">{lead}</p>
-      </div>
-      <div class="tecla">
-        <img src={`/img/teclas/${tool.category}.webp`} width="560" height="560" alt="" />
-      </div>
-    </header>
+      </header>
 
-    <div class="reticula cuerpo">
-      <div class="cuerpo__principal">
-        <section class="tool-body" aria-labelledby={headingId}>
-          <h2 id={headingId} class="sr-only">{sectionLabel}</h2>
-          <slot />
-        </section>
+      <section class="tool-body anden" aria-labelledby={headingId}>
+        <h2 id={headingId} class="sr-only">{sectionLabel}</h2>
+        <slot />
+      </section>
+      <i id="contenido-listo" hidden></i>
 
-        <!-- Lo que acompaña a la herramienta fuera del panel (la calculadora de aguinaldo pone aquí el reparto). -->
-        <slot name="despues" />
+      <!-- Lo que acompaña a la herramienta fuera del panel (la calculadora de aguinaldo pone aquí el reparto). -->
+      {Astro.slots.has("despues") && <div class="tramo"><slot name="despues" /></div>}
 
-        {faq.length > 0 && (
-          <section class="faq" aria-labelledby="faq-heading">
-            <h2 id="faq-heading" class="seccion-titulo">Preguntas frecuentes</h2>
-            <div class="faq-list">
-              {faq.map(({ q, a, fuentes }) => (
-                <details class="faq-item">
-                  <summary>
-                    <span>{q}</span>
-                    <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                      <path d="M3 8h10M8 3v10" />
-                    </svg>
-                  </summary>
-                  <p>{a}</p>
-                  {fuentes && fuentes.length > 0 && (
-                    <p class="faq-fuente">
-                      {fuentes.length === 1 ? "Fuente: " : "Fuentes: "}
-                      {fuentes.map((f, i) => (
-                        <>
-                          {i > 0 && " y "}
-                          <a class="enlace" href={f.href} rel="noopener">{f.texto}</a>
-                        </>
-                      ))}
-                    </p>
-                  )}
-                </details>
-              ))}
-            </div>
-          </section>
-        )}
-      </div>
-
-      <nav class="cuerpo__mas" aria-labelledby="more-heading">
-        <h2 id="more-heading" class="seccion-titulo">{relacionadas.length ? "Te puede servir" : `Más de ${category.title.charAt(0).toLowerCase() + category.title.slice(1)}`}</h2>
-        <ul class="mas-lista" role="list">
-          {related.map((t) => (
-            <li>
-              <a href={t.href} data-astro-reload={t.slug === "tinmarin" || undefined} class="relacionada motif-trigger" data-cat={t.category}>
-                <Motif slug={t.slug} class="pieza__dibujo" />
-                <span data-nombre>{t.title}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-        <a href="/#herramientas" class="mas-todas" data-destino="Herramientas">Ver todas las herramientas</a>
-      </nav>
+      {faq.length > 0 && <Preguntas faq={faq} />}
     </div>
+
+    <nav class="siguientes" aria-label="Más herramientas">
+      <Linea
+        cat={tool.category}
+        id="more-heading"
+        titulo={relacionadas.length ? "Te puede servir" : `Más de ${category.title.charAt(0).toLowerCase() + category.title.slice(1)}`}
+        estaciones={related}
+      />
+    </nav>
 
     <script type="application/ld+json" set:html={jsonLd} />
   </main>
@@ -179,277 +127,18 @@ const jsonLd = JSON.stringify(structuredData).replace(/</g, "\\u003c");
 </Layout>
 
 <style>
-  .cabeza {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 23%;
-    align-items: center;
-    gap: 1rem;
-    padding-block: clamp(1rem, 2vw, 1.6rem) clamp(1.5rem, 3vw, 2rem);
+  .siguientes {
+    --estacion: 7.5rem;
+    --margen: 9.5rem;
   }
-  .cabeza__barra, .cabeza__cat, .volver {
-    display: flex;
-    align-items: center;
-    gap: .5rem;
-    font-size: .925rem;
-    font-weight: 580;
-    color: var(--gris);
+  @media (max-width: 39.99rem) { .siguientes { --estacion: 4rem; --margen: 3rem; } }
+  .siguientes :global(.linea) {
+    --x: calc((var(--estacion) - var(--via)) / 2);
+    --alcance: var(--margen);
+    padding-top: clamp(2.75rem, 6vw, 4.5rem);
+    padding-bottom: 0;
   }
-  .cabeza__cat::before {
-    content: "/";
-    margin-inline: .5rem;
-    color: var(--linea-fuerte);
-  }
-  .cabeza__dibujo {
-    color: var(--icono);
-    background: var(--pieza);
-    width: 1.8rem;
-    border-radius: .5rem;
-    padding: .1rem;
-  }
-  .volver { min-height: 2.75rem; }
-  .volver svg {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    transition: translate .3s var(--ease-out);
-  }
-  .volver:hover, .mas-todas:hover { color: var(--acento); }
-  .volver:hover svg { translate: -3px 0; }
-  .cabeza__titulo {
-    margin-top: .8rem;
-    font-size: clamp(2rem, 4vw, 3.5rem);
-    font-weight: 740;
-    letter-spacing: -.027em;
-    line-height: 1.06;
-    overflow-wrap: anywhere;
-  }
-  .cabeza__titulo--largo { font-size: clamp(1.8rem, 3.4vw, 2.85rem); }
-  .cabeza__entrada {
-    margin-top: .85rem;
-    max-width: 62ch;
-    font-size: clamp(1rem, 1.4vw, 1.125rem);
-    line-height: 1.5;
-    color: var(--gris);
-  }
-  .tecla {
-    position: relative;
-    display: grid;
-    place-items: center;
-  }
-  .tecla::before {
-    content: "";
-    position: absolute;
-    inset: -12% 0;
-    background: radial-gradient(var(--linea-fuerte) .85px, transparent 1px) center / 16px 16px;
-    mask-image: radial-gradient(ellipse, #000 20%, transparent 72%);
-    opacity: .6;
-  }
-  .tecla img {
-    width: min(65%, 10.25rem);
-    filter: drop-shadow(0 10px 8px rgb(21 28 50 / 16%));
-  }
-  @media (max-width: 670px) {
-    .cabeza { display: block; }
-    .cabeza__cat, .tecla { display: none; }
-    .cabeza__titulo { margin-top: .4rem; }
-  }
-
-  /* ---------- Cuerpo: herramienta a la izquierda, relacionadas pegadas a la derecha ---------- */
-
-  .cuerpo {
-    align-items: start;
-    column-gap: 1.25rem;
-    row-gap: clamp(3rem, 7vw, 5rem);
-
-  }
-
-  .cuerpo__principal {
-    grid-column: 1 / span 9;
-    min-width: 0;
-  }
-
-  .cuerpo__mas {
-    grid-column: 10 / -1;
-    position: sticky;
-    top: 1rem;
-    padding: clamp(0.875rem, 0.7rem + 0.7vw, 1.25rem);
-    background: var(--panel);
-    border: 1px solid var(--linea);
-    box-shadow: var(--sombra);
-    border-radius: var(--radio-pieza);
-  }
-
-  .tool-body {
-    padding: clamp(1rem, 2.5vw, 2rem);
-    background: var(--panel);
-    border: 1px solid var(--linea);
-    box-shadow: var(--sombra);
-    border-radius: var(--radio-pieza);
-  }
-
-  .seccion-titulo {
-    margin: 0 0 0.9rem;
-    font-size: clamp(1.375rem, 1.15rem + 0.9vw, 1.875rem);
-    line-height: 1.15;
-    font-weight: 720;
-    letter-spacing: -.025em;
-  }
-  .cuerpo__mas .seccion-titulo { font-size: 1.2rem; }
-
-  .faq {
-    margin-top: clamp(3rem, 7vw, 5rem);
-  }
-
-  .mas-lista {
-    display: grid;
-    gap: 0.375rem;
-    margin: 0 0 1rem;
-    padding: 0;
-    list-style: none;
-  }
-
-  .relacionada {
-    display: flex;
-    align-items: center;
-    gap: .65rem;
-    padding: .3rem;
-    margin-inline: -.3rem;
-    border-radius: .75rem;
-    font-size: .935rem;
-    font-weight: 570;
-    line-height: 1.25;
-    transition: background-color .2s;
-  }
-  .relacionada:hover { background: var(--crema-honda); }
-  .relacionada :global(.pieza__dibujo) {
-    width: 2.125rem;
-    padding: .2rem;
-    background: var(--pieza);
-    color: var(--icono);
-    border-radius: .65rem;
-  }
-
-  .mas-todas {
-    display: inline-block;
-    padding-block: .45rem;
-    color: var(--acento);
-    font-size: var(--t-s);
-    font-weight: 600;
-  }
-
-  @media (max-width: 1000px) {
-    .cuerpo__principal,
-    .cuerpo__mas {
-      grid-column: 1 / -1;
-    }
-    .cuerpo__mas {
-      position: static;
-    }
-    .mas-lista {
-      grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
-    }
-  }
-
-  /* ---------- Preguntas frecuentes: cada una es un bloque que se abre ---------- */
-
-  .faq-list {
-    display: grid;
-    gap: 0.5rem;
-  }
-
-  .faq-item {
-    background: var(--panel);
-    border: 1px solid var(--linea);
-    border-radius: 1rem;
-    transition: background-color 0.25s var(--ease-soft);
-  }
-
-  .faq-item[open] {
-    background: var(--pieza);
-    color: var(--tinta-fija);
-  }
-
-  .faq-item summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    min-height: 3.75rem;
-    padding: 0.875rem 1rem 0.875rem 1.25rem;
-    font-size: 1rem;
-    font-weight: 600;
-    line-height: 1.25;
-    cursor: pointer;
-    list-style: none;
-    border-radius: 1rem;
-  }
-
-  .faq-item summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .faq-item summary:focus-visible {
-    outline-offset: -3px;
-    outline-color: var(--tinta);
-  }
-
-  .faq-item summary svg {
-    flex: none;
-    width: 2rem;
-    height: 2rem;
-    padding: 0.4rem;
-    border-radius: 50%;
-    background: var(--crema-honda);
-    fill: none;
-    stroke: var(--tinta);
-    stroke-width: 2.5;
-    stroke-linecap: round;
-    transition:
-      rotate 0.4s var(--ease-spring),
-      scale 0.2s var(--ease-soft);
-  }
-
-  @media (hover: hover) {
-    .faq-item summary:hover svg {
-      scale: 1.12;
-    }
-  }
-
-  .faq-item[open] summary svg {
-    rotate: 45deg;
-    background: var(--tinta-fija);
-    stroke: var(--pieza);
-  }
-
-  .faq-item p {
-    margin: 0;
-    padding: 0 3.5rem 1.25rem 1.25rem;
-    max-width: 68ch;
-    line-height: 1.55;
-  }
-
-  .faq-item p:has(+ .faq-fuente) {
-    padding-bottom: 0.5rem;
-  }
-
-  .faq-item .faq-fuente {
-    font-size: var(--t-s);
-  }
-
-  /* Sobre la pieza abierta la raya del enlace va en la tinta fija, como el texto. */
-  .faq-fuente .enlace {
-    font-weight: 600;
-    background-image: linear-gradient(var(--tinta-fija) 0 0);
-  }
-  @media (hover: hover) {
-    .faq-fuente .enlace:hover {
-      color: var(--pieza);
-    }
-  }
-  .faq-fuente .enlace:focus-visible {
-    color: var(--pieza);
-    outline-color: var(--tinta-fija);
+  .siguientes :global(.linea::before) {
+    bottom: calc(var(--celda) - (var(--tile) + var(--via)) / 2 + var(--vuelta) - 1px);
   }
 </style>

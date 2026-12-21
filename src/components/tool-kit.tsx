@@ -2,19 +2,23 @@
  * Piezas compartidas por las herramientas: copiar, filas de resultado,
  * controles segmentados, casillas y etiquetas.
  */
-import { useCallback, useId, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Check, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { recibirEntrada } from "@/lib/entrada";
 import { cn } from "@/lib/utils";
 
-export const inputClass =
-  "font-code min-h-[44px] w-full rounded-xl border border-solid border-input bg-card px-3 py-2 text-sm shadow-xs transition-[color,box-shadow] duration-200 outline-none placeholder:text-muted-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:border-ring aria-invalid:border-destructive";
+/** Lo que se escribió en el campo de la portada llega a la herramienta que se abrió. */
+export const useEntrada = (aplicar: (texto: string) => void) =>
+  // Una vez, al abrir la página.
+  useEffect(() => recibirEntrada(aplicar), []);
 
-export const textareaClass =
-  "font-code min-w-0 resize-y text-sm transition-[border-color,box-shadow] duration-200";
+export const inputClass = "w-full";
 
-export const labelClass = "text-muted-foreground text-sm font-semibold";
+export const textareaClass = "min-w-0 resize-y";
+
+export const labelClass = "text-muted-foreground font-semibold";
 
 export const copyToClipboard = async (text: string, message = "Copiado al portapapeles") => {
   try {
@@ -83,26 +87,34 @@ export const ResultRow = ({
   value,
   hint,
   highlight,
+  codigo,
 }: {
   label: string;
   value: string;
   hint?: ReactNode;
   highlight?: boolean;
+  /** Hashes y formatos que se leen letra por letra: van en monoespaciada. */
+  codigo?: boolean;
 }) => (
   <div
     className={cn(
-      "grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 rounded-xl px-3 py-2.5 transition-colors duration-200 sm:grid-cols-[9rem_1fr_auto]",
-      highlight ? "bg-pieza/35" : "odd:bg-muted/60"
+      "grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 rounded-2xl px-4 py-2 sm:grid-cols-[9rem_1fr_auto]",
+      highlight ? "bg-pieza text-(--sobre) [&_.text-muted-foreground]:text-inherit" : "odd:bg-muted"
     )}
   >
     <span className="text-muted-foreground col-span-2 text-sm font-semibold sm:col-span-1">
       {label}
       {hint && <span className="block text-xs font-normal">{hint}</span>}
     </span>
-    <code className="font-code min-w-0 text-sm break-all">{value || "—"}</code>
+    <code className={cn("min-w-0 break-words", codigo ? "font-code break-all" : "font-sans text-lg font-medium tabular-nums")}>{value || "—"}</code>
     <CopyButton value={value} what={label} size="icon-sm" variant="ghost" />
   </div>
 );
+
+/** Las clases del grupo, para las herramientas sin React. Cada opción es un radio `peer sr-only` y su span. */
+export const segmentosClass = "bg-muted inline-flex w-fit flex-wrap gap-1 rounded-3xl p-1";
+export const segmentoClass =
+  "peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:outline-acento flex min-h-10 items-center rounded-full px-3 font-semibold sm:px-4 outline-offset-2 transition-[background-color,color] duration-150 peer-focus-visible:outline-3";
 
 /** Grupo de opciones excluyentes con aspecto de píldora. */
 export const Segmented = <T extends string>({
@@ -123,7 +135,7 @@ export const Segmented = <T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className={cn("bg-muted inline-flex flex-wrap gap-1 rounded-3xl p-1", className)}
+      className={cn(segmentosClass, className)}
     >
       {options.map((option) => (
         <label key={option.value} className="relative cursor-pointer">
@@ -135,7 +147,7 @@ export const Segmented = <T extends string>({
             onChange={() => onChange(option.value)}
             className="peer sr-only"
           />
-          <span className="text-foreground/70 hover:text-foreground peer-checked:bg-card peer-checked:text-foreground peer-focus-visible:ring-ring/50 flex min-h-9 items-center rounded-md px-4 text-sm font-semibold transition-[background-color,color,box-shadow] duration-200 peer-checked:shadow-sm peer-focus-visible:ring-[3px]">
+          <span className={segmentoClass}>
             {option.label}
           </span>
         </label>
@@ -160,7 +172,7 @@ export const Checkbox = ({
 }) => (
   <label
     className={cn(
-      "flex min-h-[44px] cursor-pointer items-center gap-3 text-sm font-medium",
+      "flex min-h-[44px] cursor-pointer items-center gap-3 font-medium",
       disabled && "cursor-not-allowed opacity-60"
     )}
   >
@@ -169,18 +181,18 @@ export const Checkbox = ({
       checked={checked}
       disabled={disabled}
       onChange={(e) => onChange(e.target.checked)}
-      className="size-[1.125rem] shrink-0 cursor-pointer accent-(--acento) disabled:cursor-not-allowed"
+      className="size-5 shrink-0 cursor-pointer accent-(--acento) disabled:cursor-not-allowed"
     />
     <span>
       {label}
-      {hint && <span className="text-muted-foreground font-code ml-2 text-xs">{hint}</span>}
+      {hint && <span className="text-muted-foreground ml-2 text-sm font-normal">{hint}</span>}
     </span>
   </label>
 );
 
 /** Mensaje de error en línea, anunciado a lectores de pantalla. */
 export const InlineError = ({ children }: { children: ReactNode }) => (
-  <p role="alert" className="text-destructive text-sm font-medium">
+  <p role="alert" className="text-destructive font-semibold">
     {children}
   </p>
 );

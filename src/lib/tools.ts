@@ -67,7 +67,7 @@ export const tools: Tool[] = [
   { slug: "formatear-json", href: "/formatear-json/", title: "Formatear JSON", desc: "Formatea o minifica JSON con un clic.", category: "codigo" },
   { slug: "decodificar-jwt", href: "/decodificar-jwt/", title: "Decodificar JWT", desc: "Separa el header y el payload de un token.", category: "codigo" },
   { slug: "base64-texto", href: "/base64-texto/", title: "Base64 de texto", desc: "Codifica y decodifica texto en Base64, con acentos y emojis.", category: "codigo" },
-  { slug: "base64-archivo", href: "/base64-archivo/", title: "Base64 ↔ Archivo", desc: "Convierte archivos a Base64 y de vuelta.", category: "codigo" },
+  { slug: "base64-archivo", href: "/base64-archivo/", title: "Base64 de archivo", desc: "Convierte archivos a Base64 y de vuelta.", category: "codigo" },
   { slug: "codificar-url", href: "/codificar-url/", title: "Codificar URL", desc: "Codifica, decodifica y desarma los parámetros de una URL.", category: "codigo" },
   { slug: "timestamp-unix", href: "/timestamp-unix/", title: "Timestamp Unix", desc: "Convierte un timestamp a fecha y una fecha a timestamp.", category: "codigo" },
 
@@ -130,9 +130,20 @@ export const toolsIn = (id: CategoryId): Tool[] => tools.filter((t) => t.categor
 
 export const variantsOf = (slug: ToolSlug): Variant[] => variants.filter((v) => v.parent === slug);
 
-// La primera fila ofrece tareas de distintas categorías. Las nuevas se incorporan solas.
-const destacadas: ToolSlug[] = [
-  "formatear-json", "contar-caracteres", "generador-contrasenas", "calculadora-iva",
-  "tinmarin", "conversor-colores", "validar-clabe", "comparar-diff", "timestamp-unix",
-];
-export const catalogo = [...destacadas.map(getTool), ...tools.filter((t) => !destacadas.includes(t.slug))];
+/** Todo por lo que alguien podría buscar una herramienta en el campo de la portada. */
+const TAMBIEN: Partial<Record<ToolSlug, string>> = {
+  tinmarin: "tin marín ruleta aleatoria tómbola números rifa",
+  "formatear-json": "embellecer validar minificar",
+  "generador-contrasenas": "password clave",
+  "timestamp-unix": "epoch fecha hora",
+  "calculadora-iva": "impuesto factura retenciones",
+  "numeros-a-letras": "cheque pagaré cantidad con letra",
+  "calculadora-aguinaldo": "ley federal del trabajo",
+  "remover-acentos": "quitar tildes",
+  "ordenar-lista": "alfabéticamente alfabético",
+  "contar-caracteres": "contador palabras letras",
+  "dias-habiles": "feriados plazo calendario",
+  "generador-uuid": "guid identificador",
+  "comparar-diff": "diferencias diff",
+};
+export const busca = (t: Tool) => `${t.title} ${t.desc} ${getCategory(t.category).title} ${t.slug} ${TAMBIEN[t.slug] ?? ""}`;

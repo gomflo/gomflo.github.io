@@ -5,6 +5,7 @@
  * script chico da la siguiente, filtra, guarda el historial y arma la lista del modo fiesta.
  * Las ideas y la lógica están en src/lib/que-dibujar.ts, con pruebas (npm test).
  */
+import "@/styles/guia.css";
 import ToolLayout, { type Faq } from "../../layouts/ToolLayout.astro";
 import { CATEGORIAS, DIFICULTADES, IDEAS, mayuscula, nombreCategoria, nombreDificultad } from "@/lib/que-dibujar";
 import { GARABATO_EN_PLAY, garabatoPlay } from "@/lib/garabato";
@@ -46,8 +47,8 @@ const faq: Faq[] = [
   faq={faq}
   avisos={false}
 >
-  <div class="tool-view qd" role="region" aria-label="Ideas para dibujar" data-que-dibujar data-inicial={inicial.texto}>
-    <!-- La idea va pintada desde el HTML (sin data-reveal): es lo primero que se ve y no se mueve al cargar. -->
+  <div class="tool-view qd" data-que-dibujar data-inicial={inicial.texto}>
+    <!-- La idea va pintada desde el HTML: es lo primero que se ve y no se mueve al cargar. -->
     <section class="qd-idea" aria-labelledby="qd-idea-titulo">
       <h3 id="qd-idea-titulo" class="etiqueta qd-idea__etiqueta">Dibuja</h3>
       <div class="qd-idea__caja" aria-live="polite" aria-atomic="true">
@@ -58,7 +59,7 @@ const faq: Faq[] = [
           <span data-idea-dif>{nombreDificultad(inicial.dificultad)}</span>
         </p>
       </div>
-      <button type="button" class="qd-boton btn-pieza" data-otra>Otra idea</button>
+      <button type="button" class="boton qd-boton" data-otra>Otra idea</button>
     </section>
 
     <form class="qd-filtros" data-filtros aria-label="Filtros" novalidate>
@@ -120,34 +121,34 @@ const faq: Faq[] = [
             value={FIESTA_INICIAL}
             class="qd-numero"
           />
-          <button type="submit" class="qd-armar btn-pieza">Armar lista</button>
+          <button type="submit" class="boton">Armar lista</button>
         </div>
       </form>
       <div class="qd-hoja" data-hoja hidden>
         <p class="qd-hoja__titulo">Qué dibujar · gomflo.dev/garabato/que-dibujar</p>
         <ol class="qd-lista" data-fiesta-lista></ol>
         <div class="qd-fiesta__acciones">
-          <button type="button" class="qd-accion" data-copiar>Copiar</button>
-          <button type="button" class="qd-accion" data-imprimir>Imprimir</button>
+          <button type="button" class="boton boton--linea" data-copiar>Copiar</button>
+          <button type="button" class="boton boton--linea" data-imprimir>Imprimir</button>
           <p class="qd-fiesta__estado" role="status" data-estado></p>
         </div>
       </div>
     </section>
   </div>
 
-  <div slot="despues" class="qd-guia">
+  <div slot="despues" class="guia">
     <section aria-labelledby="como-jugar">
-      <h2 id="como-jugar" class="titular qd-guia__titulo">Cómo jugar a dibujar y adivinar con papel y lápiz</h2>
+      <h2 id="como-jugar" class="parada">Cómo jugar a dibujar y adivinar con papel y lápiz</h2>
       <p>Solo hacen falta hojas, plumas o lápices y el reloj del teléfono.</p>
-      <ol class="qd-pasos">
+      <ol class="lista">
         <li>Hagan dos equipos de dos o más personas.</li>
         <li>Alguien del primer equipo saca una palabra sin que su equipo la vea: de un papelito del modo fiesta o del botón de arriba.</li>
         <li>Tiene un minuto para dibujarla mientras su equipo grita lo que cree que es. No se vale hablar, hacer señas ni escribir letras o números.</li>
         <li>Si atinan antes de que se acabe el tiempo, ganan un punto. Si no, el otro equipo tiene un intento para robárselo.</li>
         <li>Luego le toca al otro equipo, y en cada turno dibuja alguien distinto. Gana el primer equipo que llegue a 10 puntos.</li>
       </ol>
-      <h3 class="titular qd-guia__sub">Tiempos y variantes</h3>
-      <ul class="qd-lista-guia">
+      <h3 class="guia__sub">Tiempos y variantes</h3>
+      <ul class="lista">
         <li><strong>Un minuto</strong> para las fáciles y las medias; minuto y medio para las difíciles o si juegan niños chicos.</li>
         <li><strong>Todos contra todos</strong>, si son pocos o muy chicos: quien atina se lleva el punto y dibuja la siguiente.</li>
         <li><strong>En la posada</strong>, una lista de 20 o 30 palabras de «Navidad y posadas» alcanza para una ronda larga entre la cena y la piñata.</li>
@@ -155,8 +156,8 @@ const faq: Faq[] = [
     </section>
 
     <section aria-labelledby="consejos">
-      <h2 id="consejos" class="titular qd-guia__titulo">Consejos para dibujar rápido</h2>
-      <ul class="qd-lista-guia">
+      <h2 id="consejos" class="parada">Consejos para dibujar rápido</h2>
+      <ul class="lista">
         <li>Empieza por la forma grande. Los detalles van después, si sobra tiempo.</li>
         <li>Dibuja lo que distingue a la cosa: la trompa del elefante, las orejas del conejo, el palito de la paleta.</li>
         <li>Para una acción, un monito de palitos haciéndola, con rayitas de movimiento.</li>
@@ -168,21 +169,22 @@ const faq: Faq[] = [
     </section>
 
     <section class="puente" aria-labelledby="garabato-heading">
-      <h2 id="garabato-heading" class="titular puente__titulo">Para jugar también estando solo</h2>
-      <p class="puente__texto">
+      <img src="/img/android/garabato/icono-160.webp" width="160" height="160" alt="" loading="lazy" decoding="async" />
+      <h2 id="garabato-heading">Para jugar también estando solo</h2>
+      <p>
         <strong>Garabato</strong> es un juego para Android: te toca una palabra, la dibujas con el dedo en una pizarra mágica y
         cuatro rivales, Chile, Nopal, Sandía y Elote, gritan lo que creen que es mientras vas trazando. El primero que atina,
         gana. Así se juega también sin nadie más. {deGarabato} de las ideas de esta página son sus palabras: las que los rivales
         saben adivinar.
       </p>
-      <p class="puente__texto">
+      <p>
         Sin internet, sin cuenta y sin anuncios. El modo fiesta, para pasarse el teléfono entre 2 y 8 personas, es parte de
         Garabato Pro, un solo pago.
       </p>
       {
         GARABATO_EN_PLAY ? (
           <a
-            class="puente__boton"
+            class="boton"
             href={garabatoPlay("que-dibujar")}
             rel="noopener"
             data-umami-event="play-garabato"
@@ -191,10 +193,10 @@ const faq: Faq[] = [
             Bájala en Google Play
           </a>
         ) : (
-          <p class="puente__estado">Muy pronto en Google Play.</p>
+          <strong>Muy pronto en Google Play.</strong>
         )
       }
-      <a class="enlace puente__mas" href="/garabato/">Qué es Garabato</a>
+      <a class="enlace" href="/garabato/">Qué es Garabato</a>
     </section>
   </div>
 </ToolLayout>
@@ -322,8 +324,7 @@ const faq: Faq[] = [
     $("[data-imprimir]").addEventListener("click", imprimir);
   }
 
-  // Con ClientRouter los scripts del bundle corren una vez: astro:page-load corre en cada visita.
-  document.addEventListener("astro:page-load", iniciar);
+  iniciar();
 </script>
 
 <style>
@@ -337,17 +338,17 @@ const faq: Faq[] = [
     display: grid;
     justify-items: center;
     gap: 0.75rem;
-    padding: clamp(1.25rem, 1rem + 2vw, 2.25rem) clamp(1rem, 0.8rem + 2vw, 2rem);
-    background: var(--crema-honda);
+    padding: clamp(1.75rem, 1rem + 3vw, 3.25rem) clamp(1rem, 0.8rem + 2vw, 2rem);
+    background: var(--pieza);
+    color: var(--sobre);
     border-radius: var(--radio-pieza);
     text-align: center;
   }
 
   .qd-idea__etiqueta {
     margin: 0;
-    color: var(--gris);
-    font-size: var(--t-s);
-    font-weight: 400;
+    font-size: max(1.1875rem, var(--t-m));
+    font-weight: 700;
   }
 
   .qd-idea__caja {
@@ -356,12 +357,12 @@ const faq: Faq[] = [
     gap: 0.5rem;
     width: 100%;
     /* Dos renglones de la idea más la línea de abajo: una idea larga no empuja nada. */
-    min-height: calc(2 * 1.05 * clamp(2.25rem, 1.4rem + 3.6vw, 4.25rem) + 2rem);
+    min-height: calc(2 * 1.05 * clamp(2.75rem, 1.4rem + 5.6vw, 6rem) + 2rem);
   }
 
   .qd-idea__texto {
     margin: 0;
-    font-size: clamp(2.25rem, 1.4rem + 3.6vw, 4.25rem);
+    font-size: clamp(2.75rem, 1.4rem + 5.6vw, 6rem);
     line-height: 1.05;
     text-wrap: balance;
     overflow-wrap: anywhere;
@@ -373,30 +374,15 @@ const faq: Faq[] = [
     justify-content: center;
     gap: 0.4rem;
     margin: 0;
-    color: var(--gris);
-    font-size: var(--t-s);
-    font-weight: 600;
+    font-size: max(1.1875rem, var(--t-m));
+    font-weight: 700;
   }
 
   .qd-boton {
     width: min(100%, 22rem);
-    min-height: 3.5rem;
-    padding: 0 1.5rem;
-    background: var(--tinta);
-    color: var(--crema);
-    border: 0;
-    border-radius: 1rem;
-    font: inherit;
-    font-size: 1.25rem;
+    min-height: 4rem;
+    font-size: 1.375rem;
     font-weight: 800;
-    cursor: pointer;
-    transition:
-      background-color 0.2s var(--ease-soft),
-      color 0.2s var(--ease-soft),
-      scale 0.15s var(--ease-soft);
-  }
-  .qd-boton:active {
-    scale: 0.97;
   }
 
   /* ---------- Filtros ---------- */
@@ -441,8 +427,9 @@ const faq: Faq[] = [
     align-items: center;
     min-height: 44px;
     padding: 0 0.95rem;
-    border: 2px solid var(--linea-fuerte);
+    border: 2px solid var(--tinta);
     border-radius: 999px;
+    background: var(--panel);
     font-size: 0.9375rem;
     font-weight: 600;
     transition:
@@ -458,11 +445,6 @@ const faq: Faq[] = [
   .qd-chip input:focus-visible + span {
     outline: 3px solid var(--acento);
     outline-offset: 2px;
-  }
-  @media (hover: hover) {
-    .qd-chip:hover input:not(:checked) + span {
-      border-color: var(--tinta);
-    }
   }
 
   .qd-cuenta {
@@ -505,8 +487,8 @@ const faq: Faq[] = [
   .qd-fiesta {
     display: grid;
     gap: 0.75rem;
-    padding: clamp(1.125rem, 2.5vw, 1.75rem);
-    border: 2px solid var(--tinta);
+    padding: clamp(1.25rem, 3vw, 2rem);
+    background: var(--panel);
     border-radius: var(--radio-pieza);
   }
 
@@ -534,45 +516,6 @@ const faq: Faq[] = [
 
   .qd-numero {
     width: 6.5rem;
-    min-height: 48px;
-    padding: 0 0.75rem;
-    background: var(--panel);
-    color: var(--tinta);
-    border: 2px solid var(--linea-fuerte);
-    border-radius: 0.875rem;
-    font: inherit;
-    font-size: 1.125rem;
-    font-variant-numeric: tabular-nums;
-  }
-  .qd-numero:focus-visible {
-    outline: 3px solid var(--acento);
-    outline-offset: 2px;
-  }
-
-  .qd-armar,
-  .qd-accion {
-    min-height: 48px;
-    padding: 0 1.25rem;
-    background: var(--tinta);
-    color: var(--crema);
-    border: 0;
-    border-radius: 0.875rem;
-    font: inherit;
-    font-weight: 700;
-    cursor: pointer;
-  }
-
-  .qd-accion {
-    background: transparent;
-    color: var(--tinta);
-    border: 2px solid var(--tinta);
-  }
-  @media (hover: hover) {
-    .qd-accion:hover {
-      background: var(--pieza);
-      border-color: var(--pieza);
-      color: var(--tinta-fija);
-    }
   }
 
   .qd-hoja {
@@ -615,94 +558,6 @@ const faq: Faq[] = [
     margin: 0 0 0 0.25rem;
     color: var(--gris);
     font-size: 0.875rem;
-  }
-
-  /* ---------- La guía de abajo ---------- */
-  .qd-guia {
-    display: grid;
-    gap: clamp(2rem, 5vw, 3rem);
-    margin-top: clamp(3rem, 7vw, 5rem);
-  }
-
-  .qd-guia p,
-  .qd-guia li {
-    max-width: 64ch;
-    line-height: 1.55;
-  }
-
-  .qd-guia > section > p {
-    margin: 0 0 0.75rem;
-  }
-
-  .qd-guia__titulo {
-    margin: 0 0 0.9rem;
-    font-size: clamp(1.375rem, 1.15rem + 0.9vw, 1.875rem);
-    line-height: 1.05;
-  }
-
-  .qd-guia__sub {
-    margin: 1.5rem 0 0.6rem;
-    font-size: 1.25rem;
-    line-height: 1.1;
-  }
-
-  .qd-pasos,
-  .qd-lista-guia {
-    display: grid;
-    gap: 0.4rem;
-    margin: 0;
-    padding-left: 1.4rem;
-    list-style: decimal;
-  }
-  .qd-lista-guia {
-    list-style: disc;
-  }
-
-  /* El puente a la app: un bloque oscuro, como el de las apps del inicio. */
-  .puente {
-    display: grid;
-    gap: 0.875rem;
-    justify-items: start;
-    padding: clamp(1.125rem, 2.5vw, 1.75rem);
-    background: var(--bloque-oscuro);
-    color: var(--crema-fija);
-    border-radius: var(--radio-pieza);
-  }
-
-  .puente__titulo {
-    margin: 0;
-    font-size: clamp(1.375rem, 1.15rem + 0.9vw, 1.875rem);
-    line-height: 1.05;
-  }
-
-  .qd-guia .puente__texto {
-    margin: 0;
-  }
-
-  .puente__estado {
-    margin: 0;
-    font-weight: 700;
-  }
-
-  .puente__boton {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 0 1.25rem;
-    background: var(--pieza);
-    color: var(--tinta-fija);
-    font-weight: 700;
-    text-decoration: none;
-    border-radius: 0.875rem;
-  }
-
-  .puente__mas {
-    font-weight: 700;
-  }
-  @media (hover: hover) {
-    .puente__mas:hover {
-      color: var(--tinta-fija);
-    }
   }
 
   /* ---------- Imprimir la lista: solo la hoja, en recuadros para recortar ---------- */

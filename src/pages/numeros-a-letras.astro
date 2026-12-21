@@ -33,7 +33,7 @@ const faq = [
   faq={faq}
   relacionadas={["calculadora-iva", "validar-clabe", "calculadora-aguinaldo"]}
 >
-  <NumberToWords client:load />
+  <NumberToWords client:afterpaint />
 
   <div slot="despues" class="guia">
     <nav class="guia__indice" aria-label="En esta guía">
@@ -47,9 +47,9 @@ const faq = [
     </nav>
 
     <section aria-labelledby="como-se-escribe">
-      <h2 id="como-se-escribe" class="titular guia__titulo">Cómo se escribe una cantidad con letra en pesos</h2>
+      <h2 id="como-se-escribe" class="parada">Cómo se escribe una cantidad con letra en pesos</h2>
       <p>En México la cantidad con letra lleva cuatro partes, en este orden:</p>
-      <ol class="guia__pasos">
+      <ol class="lista">
         <li>La parte entera con letra: <strong>MIL DOSCIENTOS CINCUENTA</strong>.</li>
         <li>La moneda: <strong>PESOS</strong>, o <strong>PESO</strong> si es uno.</li>
         <li>Los centavos como fracción de 100, siempre con dos cifras: <strong>50/100</strong>. Sin centavos, <strong>00/100</strong>.</li>
@@ -66,7 +66,7 @@ const faq = [
     </section>
 
     <section aria-labelledby="ejemplos">
-      <h2 id="ejemplos" class="titular guia__titulo">Ejemplos de cantidades con letra</h2>
+      <h2 id="ejemplos" class="parada">Ejemplos de cantidades con letra</h2>
       <table class="guia__tabla">
         <thead>
           <tr><th scope="col">Cantidad</th><th scope="col">Con letra</th></tr>
@@ -80,9 +80,9 @@ const faq = [
     </section>
 
     <section aria-labelledby="documentos">
-      <h2 id="documentos" class="titular guia__titulo">En cheques, pagarés y facturas</h2>
+      <h2 id="documentos" class="parada">En cheques, pagarés y facturas</h2>
 
-      <h3 class="titular guia__sub">Cheque</h3>
+      <h3 class="guia__sub">Cheque</h3>
       <p>
         El cheque lleva el importe dos veces: en número, en el recuadro, y con letra, en la línea de abajo. Si no coinciden,
         manda la letra. La Ley General de Títulos y Operaciones de Crédito lo dice así:
@@ -99,14 +99,14 @@ const faq = [
       </p>
       <p>Por eso conviene escribir la cantidad completa, con sus centavos, tal como sale arriba.</p>
 
-      <h3 class="titular guia__sub">Pagaré</h3>
+      <h3 class="guia__sub">Pagaré</h3>
       <p>
         El pagaré también es un título de crédito, así que aplica la misma regla: si la letra y el número no coinciden, vale la
         letra. La ley pide que contenga «la promesa incondicional de pagar una suma determinada de dinero» (artículo 170,
         fracción II), y la suma con letra es la que la deja sin dudas.
       </p>
 
-      <h3 class="titular guia__sub">Factura</h3>
+      <h3 class="guia__sub">Factura</h3>
       <p>
         En la factura electrónica (CFDI) la cantidad con letra no es obligatoria. El Código Fiscal de la Federación pide
         «el importe total consignado en número o letra» (artículo 29-A, fracción VII). Muchos sistemas la imprimen en el PDF de
@@ -125,8 +125,8 @@ const faq = [
     </section>
 
     <section aria-labelledby="reglas">
-      <h2 id="reglas" class="titular guia__titulo">Reglas para escribir números con letra</h2>
-      <ul class="guia__lista">
+      <h2 id="reglas" class="parada">Reglas para escribir números con letra</h2>
+      <ul class="lista">
         <li>
           <strong>Uno se acorta a un</strong> antes de un sustantivo: UN PESO, VEINTIÚN PESOS, TREINTA Y UN MIL PESOS. Sin
           moneda se escribe completo: veintiuno.

@@ -1,0 +1,36 @@
+---
+export interface Faq {
+  q: string;
+  a: string;
+  /** Fuentes de la respuesta (leyes, datos oficiales): salen como enlaces debajo. */
+  fuentes?: { texto: string; href: string }[];
+}
+interface Props { faq: Faq[] }
+const { faq } = Astro.props;
+---
+
+<section class="tramo" aria-labelledby="faq-heading">
+  <h2 id="faq-heading" class="parada">Preguntas frecuentes</h2>
+  <div class="preguntas">
+    {faq.map(({ q, a, fuentes }) => (
+      <details class="faq">
+        <summary>
+          <span>{q}</span>
+          <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8h10M8 3v10" /></svg>
+        </summary>
+        <p>{a}</p>
+        {fuentes && fuentes.length > 0 && (
+          <p class="faq__fuente">
+            {fuentes.length === 1 ? "Fuente: " : "Fuentes: "}
+            {fuentes.map((f, i) => (
+              <>
+                {i > 0 && " y "}
+                <a class="enlace" href={f.href} rel="noopener">{f.texto}</a>
+              </>
+            ))}
+          </p>
+        )}
+      </details>
+    ))}
+  </div>
+</section>

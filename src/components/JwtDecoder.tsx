@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useEntrada } from "./tool-kit";
 
 const base64UrlDecode = (str: string): string => {
   const base64 = str.replace(/-/g, "+").replace(/_/g, "/");
@@ -23,8 +24,8 @@ const JwtDecoder = () => {
   const [isCopyingHeader, setIsCopyingHeader] = useState(false);
   const [isCopyingPayload, setIsCopyingPayload] = useState(false);
 
-  const handleDecode = () => {
-    const trimmed = input.trim();
+  const handleDecode = (texto = input) => {
+    const trimmed = texto.trim();
     if (!trimmed) {
       setDecoded(null);
       return;
@@ -51,6 +52,11 @@ const JwtDecoder = () => {
       setDecoded(null);
     }
   };
+
+  useEntrada((texto) => {
+    setInput(texto);
+    handleDecode(texto);
+  });
 
   const handleCopyHeader = async () => {
     if (!decoded) return;
@@ -80,18 +86,14 @@ const JwtDecoder = () => {
 
   return (
     <div
-      className="jwt-decoder grid gap-5"
-      role="region"
-      aria-label="Decodificador JWT"
+      className="tool-view grid gap-5"
     >
       <section
         className="grid gap-3"
-        data-reveal
-        style={{ animationDelay: "0ms" }}
       >
         <label
           htmlFor="jwt-input"
-          className="text-muted-foreground text-sm font-semibold"
+          className="text-muted-foreground font-semibold"
         >
           JWT
         </label>
@@ -105,19 +107,17 @@ const JwtDecoder = () => {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           aria-label="JWT de entrada"
-          className="font-code min-w-0 resize-y text-sm transition-[border-color,box-shadow] duration-200 focus-visible:ring-(--json-result-accent)/25"
+          className="font-code min-w-0 resize-y"
         />
       </section>
 
       <div
         className="flex flex-wrap items-center gap-2"
-        data-reveal
         role="group"
         aria-label="Acciones"
-        style={{ animationDelay: "80ms" }}
       >
         <Button
-          onClick={handleDecode}
+          onClick={() => handleDecode()}
           aria-label="Decodificar JWT"
           className="min-h-[44px] cursor-pointer"
         >
@@ -128,8 +128,6 @@ const JwtDecoder = () => {
       {decoded && (
         <div className="grid gap-6" aria-live="polite">
           <Card
-            data-reveal
-            style={{ animationDelay: "120ms" }}
             className="transition-shadow duration-200 focus-within:ring-2 focus-within:ring-(--json-result-accent)/20 focus-within:ring-offset-2"
           >
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -157,8 +155,6 @@ const JwtDecoder = () => {
           </Card>
 
           <Card
-            data-reveal
-            style={{ animationDelay: "160ms" }}
             className="transition-shadow duration-200 focus-within:ring-2 focus-within:ring-(--json-result-accent)/20 focus-within:ring-offset-2"
           >
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">

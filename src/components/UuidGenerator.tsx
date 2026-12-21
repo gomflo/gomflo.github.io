@@ -39,8 +39,8 @@ const UuidGenerator = () => {
   const embeddedDate = version === "v7" && raw[0] ? uuidV7Date(raw[0]) : null;
 
   return (
-    <div className="tool-view grid gap-5" role="region" aria-label="Generador de UUID">
-      <section data-reveal className="flex flex-wrap items-end gap-4" aria-label="Opciones">
+    <div className="tool-view grid gap-5">
+      <section className="flex flex-wrap items-end gap-4" aria-label="Opciones">
         <div className="grid gap-2">
           <span className={labelClass}>Versión</span>
           <Segmented
@@ -73,19 +73,20 @@ const UuidGenerator = () => {
         </div>
       </section>
 
-      <div data-reveal style={{ animationDelay: "40ms" }} className="flex flex-wrap gap-x-6">
+      <div className="flex flex-wrap gap-x-6">
         <Checkbox label="Mayúsculas" checked={uppercase} onChange={setUppercase} />
         <Checkbox label="Sin guiones" checked={noHyphens} onChange={setNoHyphens} />
         <Checkbox label="Entre llaves {} (GUID)" checked={braces} onChange={setBraces} />
       </div>
 
-      <section data-reveal style={{ animationDelay: "80ms" }} className="grid gap-3" aria-label="Resultado">
+      <section className="grid gap-3" aria-label="Resultado">
         {count === 1 ? (
           <output
             aria-live="polite"
-            className="font-code rounded-xl border border-input bg-card px-4 py-4 text-base break-all select-all sm:text-lg"
+            className="font-code rounded-3xl bg-card px-5 py-6 text-xl font-semibold break-all select-all sm:px-6 sm:text-3xl"
           >
-            {text}
+            {/* Mientras llega, su lugar: nada se mueve al aparecer. */}
+            {text || <span className="invisible">{"0".repeat(8)}-0000-0000-0000-{"0".repeat(12)}</span>}
           </output>
         ) : (
           <Textarea
@@ -93,7 +94,7 @@ const UuidGenerator = () => {
             value={text}
             rows={Math.min(count, 12)}
             aria-label={`${count} UUID generados`}
-            className={textareaClass}
+            className={cn("font-code", textareaClass)}
           />
         )}
         {embeddedDate && (

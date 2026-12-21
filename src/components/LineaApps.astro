@@ -1,0 +1,32 @@
+---
+/** Un tramo de la línea de tinta: las apps. Como Linea.astro, con el icono de cada app en lugar del pictograma. */
+import type { android } from "@/data/apps";
+
+interface Props {
+  titulo: string;
+  lista: typeof android;
+  /** Nivel del título según la página. */
+  as?: "h2" | "h3";
+}
+const { titulo, lista, as: Titulo = "h3" } = Astro.props;
+---
+
+<div class="linea linea--apps">
+  <div class="linea__cabeza"><Titulo>{titulo}</Titulo></div>
+  <ul class="estaciones" role="list">
+    {lista.map((a) => (
+      <li>
+        <a class="estacion" href={a.href}>
+          <img src={a.icono} alt="" width="160" height="160" loading="lazy" decoding="async" />
+          <span>{a.nombre}<small>{a.que}</small></span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  .linea--apps { --pieza: var(--tinta); --celda: calc(var(--tile) + 5.25rem); }
+  small { display: block; margin-top: 0.25rem; color: var(--gris); font-size: 0.875rem; font-weight: 500; line-height: 1.2; }
+  @media (max-width: 39.99rem) { .linea--apps { --celda: calc(var(--tile) + 5.75rem); } }
+</style>

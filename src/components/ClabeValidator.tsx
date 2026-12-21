@@ -3,17 +3,18 @@ import { CircleAlert, CircleCheck } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { analizarClabe, formatearClabe, limpiarClabe } from "@/lib/clabe";
-import { CopyButton, InlineError, ResultRow, inputClass, labelClass } from "./tool-kit";
+import { CopyButton, InlineError, ResultRow, inputClass, labelClass, useEntrada } from "./tool-kit";
 
 const SEGMENTS = [
   { key: "banco", label: "Banco", from: 0, to: 3, className: "bg-primary text-primary-foreground" },
   { key: "plaza", label: "Plaza", from: 3, to: 6, className: "bg-muted" },
-  { key: "cuenta", label: "Cuenta", from: 6, to: 17, className: "bg-muted/60" },
-  { key: "control", label: "Control", from: 17, to: 18, className: "bg-pieza text-(--tinta-fija)" },
+  { key: "cuenta", label: "Cuenta", from: 6, to: 17, className: "bg-muted" },
+  { key: "control", label: "Control", from: 17, to: 18, className: "bg-pieza text-(--sobre)" },
 ] as const;
 
 const ClabeValidator = () => {
   const [input, setInput] = useState("");
+  useEntrada(setInput);
 
   const digits = limpiarClabe(input);
   const result = useMemo(() => {
@@ -59,8 +60,8 @@ const ClabeValidator = () => {
   const StatusIcon = status?.ok ? CircleCheck : CircleAlert;
 
   return (
-    <div className="tool-view grid gap-5" role="region" aria-label="Validar CLABE interbancaria">
-      <section data-reveal className="grid gap-3">
+    <div className="tool-view grid gap-5">
+      <section className="grid gap-3">
         <label htmlFor="clabe-input" className={labelClass}>
           CLABE de 18 dígitos
         </label>
@@ -86,7 +87,7 @@ const ClabeValidator = () => {
       </section>
 
       {data && status && (
-        <Card data-reveal style={{ animationDelay: "40ms" }} aria-live="polite">
+        <Card aria-live="polite">
           <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
             <div className="flex items-start gap-3">
               <StatusIcon
@@ -106,7 +107,7 @@ const ClabeValidator = () => {
                 <div key={segment.key} className="grid gap-1">
                   <span
                     className={cn(
-                      "font-code rounded-lg px-2 py-1.5 text-base tracking-wider tabular-nums sm:text-lg",
+                      "rounded-xl px-3 py-2 text-2xl font-bold tracking-wider tabular-nums sm:text-3xl",
                       segment.className,
                       segment.key === "control" && !controlOk && "bg-destructive text-white"
                     )}
@@ -128,7 +129,7 @@ const ClabeValidator = () => {
         </Card>
       )}
 
-      <p data-reveal style={{ animationDelay: "80ms" }} className="text-muted-foreground m-0 text-sm text-pretty">
+      <p className="text-muted-foreground m-0 text-sm text-pretty">
         La validación se hace en tu navegador: la CLABE no se envía a ningún servidor. Que la CLABE sea válida no
         garantiza que la cuenta exista ni a nombre de quién está; eso solo lo confirma el banco al hacer la transferencia.
       </p>

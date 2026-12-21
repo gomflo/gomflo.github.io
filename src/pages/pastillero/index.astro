@@ -3,9 +3,10 @@
  * Pastillero, el recordatorio de medicinas para Android (~/code/pastillero). Página corta con lo que dice
  * su ficha de Google Play (docs/TIENDA.md de la app), sin prometer más: recuerda y registra, no da
  * indicaciones médicas. Nada de efectos en la salud, marcas de medicinas ni «siempre suena». Usa la
- * identidad del sitio (Layout.astro). El aviso de privacidad sigue en public/pastillero/privacidad/.
+ * identidad del sitio (AppLayout.astro). El aviso de privacidad sigue en public/pastillero/privacidad/.
  */
-import Layout from "../../layouts/Layout.astro";
+import Preguntas from "@/components/Preguntas.astro";
+import AppLayout from "../../layouts/AppLayout.astro";
 import { PASTILLERO_PLAY, pastilleroPlay } from "@/lib/pastillero";
 
 const title = "Pastillero: recordatorio de medicamentos | gomflo.dev";
@@ -96,305 +97,115 @@ const jsonLd = JSON.stringify([
 ]).replace(/</g, "\\u003c");
 ---
 
-<Layout
+<AppLayout
+  slug="pastillero"
   title={title}
   description={description}
   image="/img/pastillero.jpeg"
   imageAlt="Pastillero: las medicinas de toda la familia, a su hora. Y el registro para el médico."
+  color="#2a60da"
+  heading="Pastillero: recordatorio de medicamentos"
+  play={play}
+  capturas={capturas}
+  jsonLd={jsonLd}
 >
-  <main id="main-content" class="app contenedor" tabindex="-1">
-    <header class="pieza app__cabeza">
-      <img class="app__icono" src="/img/android/pastillero/icono-192.webp" width="96" height="96" alt="" />
-      <div>
-        <p class="etiqueta app__tipo">App para Android</p>
-        <h1 class="titular app__titulo">Pastillero: recordatorio de medicamentos</h1>
-        <p class="app__entrada">
-          Te avisa a la hora de cada toma, para ti o para quien cuidas, y lleva el registro de lo que se tomó. Sin
-          anuncios y sin cuenta.
-        </p>
-        <a class="app__play" href={play} rel="noopener" data-umami-event="play-pastillero" data-umami-event-pagina="pastillero">
-          Bájala en Google Play
-        </a>
-      </div>
-    </header>
+  <Fragment slot="entrada">
+    Te avisa a la hora de cada toma, para ti o para quien cuidas, y lleva el registro de lo que se tomó. Sin
+    anuncios y sin cuenta.
+  </Fragment>
 
-    <ul class="capturas" role="list">
-      {capturas.map((c) => (
-        <li>
-          <img
-            src={`/img/android/pastillero/captura-${c.n}.webp`}
-            srcset={`/img/android/pastillero/captura-${c.n}-270.webp 270w, /img/android/pastillero/captura-${c.n}.webp 540w`}
-            sizes="(max-width: 52rem) 31vw, 16rem"
-            width="540"
-            height="1212"
-            alt={c.alt}
-            loading="lazy"
-            decoding="async"
-          />
-        </li>
-      ))}
+  <section class="tramo" aria-labelledby="pastillero-heading">
+    <h2 id="pastillero-heading" class="parada">Un pastillero digital en tu teléfono</h2>
+    <p>
+      Cada hora del día es un compartimento de plástico de color, con sus pastillas dibujadas por su forma: la tableta
+      con su ranura, la cápsula de dos colores, la gota, el jarabe. Cuando es la hora, el compartimento se abre y brilla.
+      Al marcar «Tomada», la tapa se cierra y el compartimento se apaga. Abajo, la línea del día dice con palabras qué
+      está pendiente, qué se tomó y qué se pasó.
+    </p>
+  </section>
+
+  <section class="tramo" aria-labelledby="horarios-heading">
+    <h2 id="horarios-heading" class="parada">Horarios como los receta el médico</h2>
+    <ul class="lista">
+      {horarios.map((h) => <li>{h}</li>)}
     </ul>
+  </section>
 
-    <section class="bloque" aria-labelledby="pastillero-heading">
-      <h2 id="pastillero-heading" class="titular bloque__titulo">Un pastillero digital en tu teléfono</h2>
-      <p class="bloque__texto">
-        Cada hora del día es un compartimento de plástico de color, con sus pastillas dibujadas por su forma: la tableta
-        con su ranura, la cápsula de dos colores, la gota, el jarabe. Cuando es la hora, el compartimento se abre y brilla.
-        Al marcar «Tomada», la tapa se cierra y el compartimento se apaga. Abajo, la línea del día dice con palabras qué
-        está pendiente, qué se tomó y qué se pasó.
-      </p>
-    </section>
+  <section class="tramo" aria-labelledby="alarma-heading">
+    <h2 id="alarma-heading" class="parada">Alarma de medicamentos con «Tomada» ahí mismo</h2>
+    <ul class="lista">
+      <li>Notificación de prioridad alta con «Tomada» y «Posponer 10 min».</li>
+      <li>Si nadie contesta, a las tres horas se anota como no tomada.</li>
+      <li>Las alarmas se reprograman solas al reiniciar el teléfono, al cambiar la hora o al actualizar la app.</li>
+      <li>
+        Para que suene al minuto, Android pide el permiso de alarmas exactas. Sin él puede llegar hasta 10 minutos
+        tarde, y la app te lo dice.
+      </li>
+      <li>Letra grande, alto contraste y botones amplios: hecha para leerse sin lentes.</li>
+    </ul>
+  </section>
 
-    <section class="bloque" aria-labelledby="horarios-heading">
-      <h2 id="horarios-heading" class="titular bloque__titulo">Horarios como los receta el médico</h2>
-      <ul class="bloque__lista">
-        {horarios.map((h) => <li>{h}</li>)}
-      </ul>
-    </section>
-
-    <section class="bloque" aria-labelledby="alarma-heading">
-      <h2 id="alarma-heading" class="titular bloque__titulo">Alarma de medicamentos con «Tomada» ahí mismo</h2>
-      <ul class="bloque__lista">
-        <li>Notificación de prioridad alta con «Tomada» y «Posponer 10 min».</li>
-        <li>Si nadie contesta, a las tres horas se anota como no tomada.</li>
-        <li>Las alarmas se reprograman solas al reiniciar el teléfono, al cambiar la hora o al actualizar la app.</li>
-        <li>
-          Para que suene al minuto, Android pide el permiso de alarmas exactas. Sin él puede llegar hasta 10 minutos
-          tarde, y la app te lo dice.
-        </li>
-        <li>Letra grande, alto contraste y botones amplios: hecha para leerse sin lentes.</li>
-      </ul>
-    </section>
-
-    <section class="bloque" aria-labelledby="cuidar-heading">
-      <h2 id="cuidar-heading" class="titular bloque__titulo">Si llevas las medicinas de tu papá o tu mamá</h2>
-      <p class="bloque__texto">
-        Pastillero no decide nada por ustedes: recuerda y anota. Así ayuda a organizarse.
-      </p>
-      <div class="partes">
-        {cuidar.map((c) => (
-          <div class="parte">
-            <h3 class="titular parte__titulo">{c.t}</h3>
-            <p>{c.d}</p>
-          </div>
-        ))}
-      </div>
-      <p class="bloque__texto nota">
-        Antes de cambiar una hora, saltarse una toma o dejar una medicina, consulta a su médico.
-      </p>
-    </section>
-
-    <section class="bloque" aria-labelledby="precio-heading">
-      <h2 id="precio-heading" class="titular bloque__titulo">Gratis, y Pro con un solo pago</h2>
-      <div class="planes">
-        <div class="plan">
-          <h3 class="titular parte__titulo">Gratis</h3>
-          <ul>
-            <li>Una persona, con medicinas sin límite</li>
-            <li>Todos los horarios y las alarmas</li>
-            <li>El día de un vistazo y el registro completo</li>
-            <li>Cuántas quedan: cada toma resta</li>
-          </ul>
+  <section class="tramo" aria-labelledby="cuidar-heading">
+    <h2 id="cuidar-heading" class="parada">Si llevas las medicinas de tu papá o tu mamá</h2>
+    <p>
+      Pastillero no decide nada por ustedes: recuerda y anota. Así ayuda a organizarse.
+    </p>
+    <div class="partes">
+      {cuidar.map((c) => (
+        <div>
+          <h3>{c.t}</h3>
+          <p>{c.d}</p>
         </div>
-        <div class="plan">
-          <h3 class="titular parte__titulo">Pastillero Pro</h3>
-          <ul>
-            <li>Varias personas, cada una con su color</li>
-            <li>Reporte en PDF para el médico de 30 o 90 días</li>
-            <li>Estadísticas de apego: calendario de 13 semanas y racha</li>
-            <li>Aviso de resurtir y respaldo en un archivo</li>
-            <li>Sin suscripción</li>
-          </ul>
-        </div>
+      ))}
+    </div>
+    <p class="nota">
+      Antes de cambiar una hora, saltarse una toma o dejar una medicina, consulta a su médico.
+    </p>
+  </section>
+
+  <section class="tramo" aria-labelledby="precio-heading">
+    <h2 id="precio-heading" class="parada">Gratis, y Pro con un solo pago</h2>
+    <div class="planes">
+      <div class="plan">
+        <h3>Gratis</h3>
+        <ul class="lista">
+          <li>Una persona, con medicinas sin límite</li>
+          <li>Todos los horarios y las alarmas</li>
+          <li>El día de un vistazo y el registro completo</li>
+          <li>Cuántas quedan: cada toma resta</li>
+        </ul>
       </div>
-    </section>
-
-    <section class="bloque" aria-labelledby="datos-heading">
-      <h2 id="datos-heading" class="titular bloque__titulo">Tu información es tuya</h2>
-      <p class="bloque__texto">
-        Sin cuenta, sin anuncios, sin analítica y sin permiso de internet: todo se queda en tu teléfono. En la pantalla
-        bloqueada la notificación solo dice «Hora de una medicina».
-        <a class="enlace" href="/pastillero/privacidad/" data-astro-reload>Aviso de privacidad</a>.
-      </p>
-    </section>
-
-    <section class="bloque" aria-labelledby="faq-heading">
-      <h2 id="faq-heading" class="titular bloque__titulo">Preguntas frecuentes</h2>
-      <div class="preguntas">
-        {faq.map((f) => (
-          <div>
-            <h3 class="titular parte__titulo">{f.q}</h3>
-            <p class="bloque__texto">{f.a}</p>
-          </div>
-        ))}
+      <div class="plan">
+        <h3>Pastillero Pro</h3>
+        <ul class="lista">
+          <li>Varias personas, cada una con su color</li>
+          <li>Reporte en PDF para el médico de 30 o 90 días</li>
+          <li>Estadísticas de apego: calendario de 13 semanas y racha</li>
+          <li>Aviso de resurtir y respaldo en un archivo</li>
+          <li>Sin suscripción</li>
+        </ul>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section class="pieza remate" aria-labelledby="remate-heading">
-      <h2 id="remate-heading" class="titular bloque__titulo">Las medicinas de toda la familia, a su hora</h2>
-      <p class="bloque__texto">
-        Pastillero es un recordatorio y un registro. No sustituye las indicaciones de tu médico ni de tu farmacéutico.
-      </p>
-      <a class="app__play" href={play} rel="noopener" data-umami-event="play-pastillero" data-umami-event-pagina="pastillero">
-        Bájala en Google Play
-      </a>
-    </section>
+  <section class="tramo" aria-labelledby="datos-heading">
+    <h2 id="datos-heading" class="parada">Tu información es tuya</h2>
+    <p>
+      Sin cuenta, sin anuncios, sin analítica y sin permiso de internet: todo se queda en tu teléfono. En la pantalla
+      bloqueada la notificación solo dice «Hora de una medicina».
+      <a class="enlace" href="/pastillero/privacidad/">Aviso de privacidad</a>.
+    </p>
+  </section>
 
-    <script type="application/ld+json" set:html={jsonLd} />
-  </main>
-</Layout>
+  <Preguntas faq={faq} />
 
-<style>
-  .app {
-    display: grid;
-    gap: clamp(2.5rem, 6vw, 4rem);
-    padding-top: var(--hueco);
-    padding-bottom: clamp(3rem, 7vw, 5rem);
-  }
-
-  .app__cabeza {
-    --pieza: var(--cielo);
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: start;
-    gap: clamp(1rem, 3vw, 2rem);
-    padding: clamp(1.25rem, 1rem + 2vw, 2.5rem);
-  }
-
-  .app__icono {
-    width: clamp(4rem, 8vw, 6rem);
-    height: auto;
-    border-radius: 22%;
-  }
-
-  .app__tipo {
-    margin: 0 0 0.5rem;
-  }
-
-  .app__titulo {
-    margin: 0;
-    font-size: var(--t-xl);
-    line-height: 0.95;
-    text-wrap: balance;
-  }
-
-  .app__entrada {
-    max-width: 60ch;
-    margin: 1rem 0 0;
-    font-size: var(--t-m);
-    font-weight: 500;
-    line-height: 1.35;
-  }
-
-  .app__play {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    margin-top: 1.25rem;
-    padding: 0 1.25rem;
-    background: var(--tinta-fija);
-    color: var(--crema-fija);
-    font-weight: 700;
-    text-decoration: none;
-    border-radius: 0.875rem;
-    transition: scale 0.2s var(--ease-soft);
-  }
-  .app__play:active {
-    scale: 0.97;
-  }
-
-  .capturas {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--hueco);
-    max-width: 52rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .capturas img {
-    display: block;
-    width: 100%;
-    height: auto;
-    border: 2px solid var(--tinta);
-    border-radius: var(--radio-pieza);
-  }
-
-  .bloque__titulo {
-    margin: 0 0 0.9rem;
-    font-size: clamp(1.375rem, 1.15rem + 0.9vw, 1.875rem);
-    line-height: 1;
-  }
-
-  .bloque__lista {
-    display: grid;
-    gap: 0.4rem;
-    max-width: 62ch;
-    margin: 0;
-    padding-left: 1.1rem;
-    list-style: disc;
-    line-height: 1.5;
-  }
-
-  .bloque__texto {
-    max-width: 62ch;
-    margin: 0;
-    line-height: 1.55;
-  }
-
-  .nota {
-    margin-top: 1.25rem;
-    font-weight: 700;
-  }
-
-  .partes,
-  .planes {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-    gap: var(--hueco);
-    margin-top: 1.25rem;
-  }
-
-  .parte,
-  .plan {
-    padding: 1.125rem 1.25rem;
-    border: 2px solid var(--tinta);
-    border-radius: var(--radio-pieza);
-  }
-
-  .parte__titulo {
-    margin: 0 0 0.5rem;
-    font-size: 1.25rem;
-    line-height: 1.1;
-  }
-
-  .parte p,
-  .plan ul {
-    margin: 0;
-    line-height: 1.5;
-  }
-
-  .plan ul {
-    padding-left: 1.1rem;
-    list-style: disc;
-  }
-
-  .preguntas {
-    display: grid;
-    gap: 1.5rem;
-  }
-
-  .remate {
-    --pieza: var(--cielo);
-    padding: clamp(1.25rem, 1rem + 2vw, 2.25rem);
-  }
-  .remate .app__play {
-    align-self: flex-start;
-  }
-
-  @media (max-width: 560px) {
-    .app__cabeza {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-</style>
+  <section class="cierre" aria-labelledby="remate-heading">
+    <h2 id="remate-heading">Las medicinas de toda la familia, a su hora</h2>
+    <p>
+      Pastillero es un recordatorio y un registro. No sustituye las indicaciones de tu médico ni de tu farmacéutico.
+    </p>
+    <a class="boton" href={play} rel="noopener" data-umami-event="play-pastillero" data-umami-event-pagina="pastillero">
+      Bájala en Google Play
+    </a>
+  </section>
+</AppLayout>
