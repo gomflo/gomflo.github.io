@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>¿Le ganas al abuelo? · Taller del Asombro</title>
+<meta name="description" content="Sigue la canica roja y toca el vaso antes de que conteste el abuelo. Dos rondas para jugar y pasar el teléfono sin dar pistas.">
+<link rel="canonical" href="https://gomflo.dev/vasos/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" as="image" href="/vasos/portada.jpg" fetchpriority="high">
+<meta name="theme-color" content="#131313">
+<meta property="og:locale" content="es_MX">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://gomflo.dev/vasos/">
+<meta property="og:site_name" content="Taller del Asombro">
+<meta property="og:title" content="¿Le ganas al abuelo? 🔴">
+<meta property="og:description" content="Sigue la canica roja. Toca un vaso. Luego pásale el teléfono a alguien sin darle pistas.">
+<meta property="og:image" content="https://gomflo.dev/vasos/compartir.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Una niña y su abuelo de plastilina juegan con una canica roja y tres vasos azules.">
+<meta name="twitter:card" content="summary_large_image">
+<style is:inline>
+:root{color-scheme:light dark;--ink:var(--foreground,light-dark(#251d19,#f3eee5));--soft:var(--muted-foreground,light-dark(#685c50,#c7bdb3));--line:var(--border,light-dark(#dbd7d0,#494644));--r:var(--radius,15px)}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font:14px/1.4 var(--font-sans,system-ui,sans-serif);color:var(--ink)}
+main{display:flex;justify-content:center;align-items:center;gap:clamp(18px,3.2%,26px);margin:auto}
+button,summary{font:inherit;cursor:pointer;color:inherit;touch-action:manipulation}
+button{border:0;padding:0;background:none}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--ring,#3288cb);outline-offset:3px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.player{width:min(100%,372px);flex-shrink:0;position:relative;--pie:101px}
+.player.subs{--pie:138px}
+
+.stage{overflow:hidden;position:relative;border-radius:var(--r);width:100%;aspect-ratio:9/16;isolation:isolate;background:#24413a;container-type:inline-size}
+.stage video{display:block;width:100%;height:100%;object-fit:contain}
+.stage button{color:#fffdf1;outline-offset:-3px}
+.stage button:focus-visible{outline-color:white}
+.start,.choice{position:absolute;inset:0;height:100%;width:100%}
+.start{display:grid;justify-items:center;align-items:end}
+.start>span{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:2.3cqw;min-height:max(36px,13.3cqw);min-width:43%;margin-bottom:11%;padding:8px 6.6cqw;border-radius:99px;background:linear-gradient(#235aa2,#153873);border:2px solid #ffe6a8;box-shadow:0 3px 0 #352111,0 6px 9px #25180c59;color:#fff7dd;font:750 clamp(15px,5.2cqw,22px)/1 ui-rounded,system-ui,sans-serif;letter-spacing:-.025em}
+.start:hover>span{filter:brightness(1.1)}
+.start:active>span{transform:translateY(2px)}
+.start svg{width:4.4cqw;height:4.4cqw;fill:#ffda7e}
+/* Con muy poca altura, el título ocupa el espacio inferior del plano. */
+@container (max-width:130px){
+  .start>span{align-self:start;margin:4cqw 0 0;padding-inline:8px;font-size:clamp(12px,12cqw,15px)}
+  .start svg{display:none}
+}
+.choice{background:linear-gradient(0deg,#2c150b5e,transparent 21%);display:block}
+.choose{position:absolute;width:30%;height:22%;top:47%;left:var(--x);transform:translateX(-50%);border-radius:28%;display:grid;align-items:end;justify-items:center}
+.choose span,.picked{display:grid;place-items:center;width:9.5cqw;height:9.5cqw;border:2px solid #ffebba;color:#fff7d6;background:#153873;box-shadow:0 2px 4px #160a0955;border-radius:50%;font:800 5.1cqw/1 system-ui}
+.choose:hover span,.choose:focus-visible span{background:#ffce55;color:#182f55;border-color:#fff8db}
+.choice p,.notice{position:absolute;left:0;right:0;margin:0;text-align:center;top:85.5%;color:#fff6d8;text-shadow:0 1px 3px #190e03,0 0 8px #210b06bd;font:740 clamp(13px,4.8cqw,19px)/1.2 system-ui}
+.picked{position:absolute;display:grid;top:63.65%;left:var(--x);transform:translateX(-50%);pointer-events:none}
+.numbers{position:absolute;left:4%;width:92%;bottom:4.2%;padding:4.7cqw 5.2cqw 5.1cqw;border-radius:6cqw;background:linear-gradient(160deg,#22579d,#122d60);box-shadow:0 3px 0 #431f15,0 6px 18px #240e09a1,inset 0 0 0 2px #ffdb85;color:#fff1cc;text-align:center}
+.numbers p{margin:0 0 3.6cqw;font:750 6.1cqw/1.15 ui-rounded,system-ui;letter-spacing:-.03em}
+.numbers div{display:grid;gap:2cqw;grid-template-columns:repeat(5,1fr)}
+.numbers button{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;background:#fff1cd;color:#202747;box-shadow:inset 0 -3px 0 #f4bb4f,0 2px 3px #08173496;font:800 6.4cqw/1 ui-rounded,system-ui}
+.numbers button:hover,.numbers button:focus-visible{background:#ffcc55;outline-color:#224581;outline-offset:-1.4cqw}
+.numbers button:active{transform:translateY(2px)}
+.bar{display:flex;gap:4px;align-items:center;justify-content:center;padding-top:7px;min-height:46px;color:var(--soft);font-size:13px;font-weight:550;font-variant-numeric:tabular-nums}
+.bar button{display:flex;align-items:center;justify-content:center;min-height:36px;min-width:36px;gap:5px}
+.bar button:hover{color:var(--ink)}
+.bar svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
+.bar .spacer{flex:1}
+.bar .skip{padding:0 8px}
+.bar input{flex:1;min-width:22px;accent-color:var(--chart-1,#1b937a);cursor:pointer}
+.bar time{min-width:32px;text-align:center}
+.bar #cc[aria-pressed=true]{color:var(--ink)}
+.bar #cc[aria-pressed=true] rect{fill:currentColor}
+.bar #cc[aria-pressed=true] path{stroke:var(--background,light-dark(#fffcf8,#171717))}
+.bar #cc svg{width:21px;height:21px}
+.dialogue{display:grid;place-items:center;text-align:center;font-size:clamp(14px,4vw,17px);font-weight:580;line-height:1.1;min-height:37px;padding-top:4px;color:var(--ink)}
+.reminder{font-size:12px;text-align:center;color:var(--soft);margin:0 0 4px}
+.status{margin:8px auto 0;text-align:center;color:var(--ink);max-width:32ch}
+@media(max-width:625px){main{display:block}.player{margin:auto;width:min(100%,350px)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+body{background:#131313;--ink:#fff8ed;--soft:#e2dbd0;--background:#131313}
+main{display:flex;min-height:100svh}
+.player{width:min(100%,480px)}
+.stage{width:min(100%,calc((100svh - var(--pie)) * 9 / 16));margin:auto}
+.bar{max-width:max(326px,calc((100svh - var(--pie)) * 9 / 16));margin:auto}
+
+
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:max(326px,calc((100svh - var(--pie)) * 9 / 16));height:52px;margin:auto;padding-inline:10px}
+h1{margin:0;font-size:clamp(15px,4.7vw,18px);letter-spacing:-.02em;line-height:1.15}
+#share{display:flex;align-items:center;gap:6px;min-height:44px;padding-inline:8px;margin-right:-8px;font-size:14px;font-weight:580;color:#ffda85}
+#share:hover{text-decoration:underline;text-underline-offset:4px}
+#share svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.player:fullscreen header{display:none}
+.status a{color:#ffda85}
+@media(max-height:480px){header{display:none}.player{--pie:49px}.player.subs{--pie:86px}}
+</style>
+</head>
+<body>
+<main>
+<section class="player" aria-label="Sigue la canica, un cortometraje de 64 segundos">
+<header>
+  <h1>¿Le ganas al abuelo?</h1>
+  <button id="share" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M7 10H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2"/></svg>
+    <span id="share-label" aria-live="polite">Compartir</span>
+  </button>
+</header>
+<div class="stage">
+  <video id="movie" controls playsinline width="540" height="960" preload="none" poster="/vasos/portada.jpg" aria-label="Sigue la canica. La niña tiene una canica roja y tres vasos azules." src="/vasos/canica.mp4">
+    <track kind="captions" srclang="es-MX" label="Español (México)" src="/vasos/canica.vtt">
+  </video>
+  <button hidden class="start" id="start" aria-label="Jugar con sonido. La película hará una pausa para que elijas un vaso.">
+    <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4q0-3 3-1l13 7q3 2 0 4L8 21q-3 2-3-1Z"/></svg><b id="verb">Jugar</b></span>
+  </button>
+  <div class="choice" role="group" aria-label="Elige un vaso" id="choice" hidden>
+    <button class="choose" style="--x:18.9%" aria-label="Vaso 1, a la izquierda"><span>1</span></button>
+    <button class="choose" style="--x:50%" aria-label="Vaso 2, en el centro"><span>2</span></button>
+    <button class="choose" style="--x:81.1%" aria-label="Vaso 3, a la derecha"><span>3</span></button>
+    <p>Toca un vaso</p>
+  </div>
+  <div class="numbers" role="group" aria-labelledby="cuenta" id="numbers" hidden>
+    <p id="cuenta">¿Cuántos en la mesa?</p>
+    <div id="digits"></div>
+  </div>
+  <output class="picked" hidden id="picked"></output>
+  <span id="notice" class="notice" hidden></span>
+</div>
+<div class="dialogue" id="words" lang="es-MX" hidden></div>
+<div class="bar" id="bar" hidden>
+  <button id="toggle" hidden aria-label="Pausa"><svg viewBox="0 0 24 24"><path id="symbol" d="M8 5v14M16 5v14"/></svg></button>
+  <button id="straight" class="skip"><svg viewBox="0 0 24 24"><path d="M4 5l12 7-12 7ZM20 5v14"/></svg><span id="skiptext">Ver sin pausa</span></button>
+  <span class="spacer" id="spacer"></span>
+  <input hidden type="range" max="64" step=".05" value="0" id="seek" aria-label="Posición de reproducción">
+  <time id="stamp">1:04</time>
+  <button id="restart" hidden aria-label="Empezar de nuevo" title="Empezar de nuevo"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg></button>
+  <button id="cc" aria-label="Subtítulos completos" title="Subtítulos completos" aria-pressed="false" aria-controls="words"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="4.5" width="21" height="15" rx="3"/><path d="M10 9.5C5 6 4.5 17.6 10 14.5M18 9.5C13 6 12.5 17.6 18 14.5"/></svg></button>
+  <button id="sound" aria-label="Silenciar"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="wave" d="M16 8q4 4 0 8m3-11q6 7 0 14"/></svg></button>
+  <button id="full" aria-label="Pantalla completa" hidden><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
+</div>
+<p class="sr" id="live" aria-live="polite"></p>
+<p class="status" id="error" role="alert" hidden>El video no pudo cargarse. <a href="/vasos/canica.mp4">Abrir el MP4</a></p>
+</section>
+
+</main>
+<script is:inline>
+(()=>{
+'use strict';
+const el=id=>document.getElementById(id), v=el('movie'), game=document.querySelector('.player');
+const cups=[...document.querySelectorAll('.choose')], cue=225/24, reveal=269/24, endMark=295/24;
+const duration=Number(el('seek').max), two=duration>60, second=1149/24, answer=1164/24;
+const lines=[[0, 42, "¡Sigue la canica roja!"], [79, 109, "A ver, mija..."], [110, 167, "¡Ay, ay, ay, despacito!"], [205, 232, "¿Dónde quedó?"], [244, 274, "¡En el de la izquierda!"], [276, 295, "¡Sí!"], [298, 337, "Oye... ¿y mi pan?"], [339, 369, "¿Qué pan, abuelo?"], [371, 398, "¡Mi concha!"], [399, 422, "Otra vez."], [425, 460, "Ahora mira el plato."], [523, 562, "No tienes que cerrar los ojos"], [562, 595, "para perderte algo."], [599, 634, "A veces basta con poner"], [634, 665, "mucha atención..."], [665, 687, "en otra cosa."], [692, 738, "Oye, ¿me das la mitad?"], [782, 815, "¿Esa es mi mitad?"], [816, 835, "[Ríe]"], [835, 868, "¡Va otra, abuelo!"], [871, 911, "Cuenta los rebotes en la mesa."], [912, 951, "Los vasos no cuentan."], [954, 976, "¡Ahora sí!"], [1134, 1156, "¿Cuántos?"], [1160, 1180, "¡Cinco!"], [1186, 1230, "Sí... ¿Y tu bigote?"], [1231, 1258, "¿Mi bigote?"], [1260, 1283, "Esta vez,"], [1284, 1316, "fíjate en el abuelo."], [1347, 1396, "A ver, mija... ¡Despacito!"], [1401, 1438, "¡Hasta habla como yo!"], [1440, 1460, "[Ríe]"], [1460, 1487, "¿Y mis lentes?"], [1489, 1532, "¿Cuándo cambiaron de color?"]],words=el('words');
+const time=t=>Math.floor(t/60)+':'+String(Math.floor(t)%60).padStart(2,'0');
+let counting=false, seen=false, number=null;
+if(two){
+  for(const n of [1,2,3,4,5,6,7,8,9,0]){
+    const button=document.createElement('button');
+    button.textContent=n;button.onclick=()=>count(n);
+    el('digits').append(button);
+  }
+}
+let phase='start',challenge=false,asked=false,pick=0,report=false,frame=0;
+function accessible(button,text){button.title=text;button.setAttribute('aria-label',text)}
+function update(){
+  const paused=v.paused,clock=v.currentTime;
+  if(!words.hidden){
+    const f=Math.floor(clock*24+.0001);
+    const cue=phase==='playing'?lines.find(([a,b])=>a<=f&&f<b)?.[2]:'';
+    const text=phase==='start'?'Subtítulos en español':cue||'';
+    if(text!==words.textContent)words.textContent=text;
+  }
+  el('symbol').setAttribute('d',paused?'M6 4l13 8-13 8Z':'M8 5v14M16 5v14');
+  accessible(el('toggle'),paused?'Continuar':'Pausa');
+  el('stamp').textContent=phase==='start'?time(duration):time(clock);
+  el('seek').value=clock;el('seek').setAttribute('aria-valuetext',time(clock)+' de '+duration+' segundos');
+  el('picked').hidden=!(phase==='playing'&&pick&&clock>=cue-.03&&clock<reveal);
+  const score=two&&number!==null&&clock>=answer&&clock<1190/24;
+  el('notice').hidden=!(phase==='playing'&&(score||(pick&&clock>=reveal&&clock<endMark)));
+  if(!el('notice').hidden&&!report){
+    report=true;
+    el('notice').textContent=score?(number===5?'¡Le atinaste!':'Fueron cinco'):(pick===1?'¡Le atinaste!':'¡Era el 1!');
+    el('live').textContent=el('notice').textContent;
+  }
+}
+function show(mode){
+  phase=mode;
+  el('start').hidden=mode!=='start';
+  el('choice').hidden=mode!=='choosing'||counting;
+  el('numbers').hidden=mode!=='choosing'||!counting;
+  el('straight').hidden=el('spacer').hidden=mode==='playing';
+  el('skiptext').textContent=mode==='choosing'?'Seguir sin elegir':'Ver sin pausa';
+  el('restart').hidden=mode==='start';
+  el('toggle').hidden=el('seek').hidden=mode!=='playing';
+  update();
+}
+function sound(){
+  el('wave').setAttribute('d',v.muted?'M16 9l6 6m-6 0l6-6':'M16 8q4 4 0 8m3-11q6 7 0 14');
+  accessible(el('sound'),v.muted?'Activar sonido':'Silenciar');
+  accessible(el('start'),'Jugar '+(v.muted?'sin':'con')+' sonido. Elige un vaso cuando se detenga el juego.'+(two?' Hay dos rondas.':''));
+}
+function ask(){
+  counting=false;asked=true;v.pause(); v.currentTime=cue;
+  show('choosing');el('live').textContent='¿Dónde quedó la canica? Toca un vaso o pulsa 1, 2 o 3.';
+  cups[0].focus({preventScroll:true});
+}
+function askNumber(){
+  counting=true;seen=true;v.pause();v.currentTime=second;
+  show('choosing');el('live').textContent='¿Cuántos rebotes en la mesa? Elige un número del cero al nueve.';
+  el('digits').firstElementChild.focus({preventScroll:true});
+}
+function count(n){
+  if(phase!=='choosing'||!counting)return;
+  number=n;report=false;counting=false;
+  run();el('toggle').focus({preventScroll:true});
+}
+function skip(){if(counting)count(null);else choose(0)}
+function clock(){
+  if(phase==='playing'&&!v.paused&&challenge&&!asked&&!v.seeking&&v.currentTime>=cue&&v.currentTime<10.15){ask();return}
+  if(two&&phase==='playing'&&!v.paused&&challenge&&!seen&&!v.seeking&&v.currentTime>=second&&v.currentTime<48.28){askNumber();return}
+  update();
+}
+function follow(){
+  cancelAnimationFrame(frame);
+  if(v.paused)return;
+  clock();
+  if(!v.paused)frame=requestAnimationFrame(follow)
+}
+async function run(){
+  el('error').hidden=true;show('playing');
+  try{await v.play()}catch(error){if(error.name!=='AbortError')el('error').hidden=false}
+  update();
+}
+function begin(interactive){
+  challenge=interactive;asked=false;pick=0;report=false;
+  counting=false;seen=false;number=null;
+  el('notice').textContent='';el('live').textContent='';v.currentTime=0;run();
+}
+function choose(n){
+  if(phase!=='choosing'||counting)return;
+  pick=n;
+  if(n){el('picked').value=String(n);el('picked').style.setProperty('--x',cups[n-1].style.getPropertyValue('--x'))}
+  run();el('toggle').focus({preventScroll:true});
+}
+function pause(){if(phase==='playing'){if(v.paused)run();else v.pause()}}
+v.controls=false;el('bar').hidden=false;
+// Los subtítulos del juego van fuera del encuadre. La pista nativa es para el reproductor sin JS.
+for(const track of v.textTracks) track.mode='disabled';
+const share=el('share'),url=document.querySelector('link[rel=canonical]').href;
+let timer;
+share.hidden=false;
+share.onclick=async()=>{
+  if(navigator.share){
+    try{
+      await navigator.share({title:'¿Le ganas al abuelo?',text:'Sigue la canica roja. ¿Le ganas al abuelo dos veces?',url});
+      return;
+    }catch(error){if(error.name==='AbortError')return}
+  }
+  try{
+    await navigator.clipboard.writeText(url);
+    el('share-label').textContent='Copiado';
+    clearTimeout(timer);
+    timer=setTimeout(()=>{el('share-label').textContent='Compartir'},2200);
+  }catch{window.prompt('Copia el enlace del juego',url)}
+};
+el('start').onclick=()=>begin(true);
+el('straight').onclick=()=>phase==='choosing'?skip():begin(false);
+cups.forEach((b,i)=>b.onclick=()=>choose(i+1));
+el('restart').onclick=()=>begin(challenge);
+el('sound').onclick=()=>{v.muted=!v.muted;sound()};
+v.onvolumechange=sound;
+el('toggle').onclick=pause;v.onclick=pause;
+game.addEventListener('keydown',e=>{
+  if(phase==='choosing'&&counting&&/^[0-9]$/.test(e.key)){e.preventDefault();count(+e.key)}
+  if(phase==='choosing'&&!counting&&/^[123]$/.test(e.key)){e.preventDefault();choose(+e.key)}
+  if(phase==='choosing'&&e.key==='Escape')skip();
+  if(phase==='playing'&&e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();pause()}
+});
+el('seek').oninput=e=>{
+  const t=Number(e.target.value);
+  if(t<cue-.1){asked=false;pick=0;report=false}
+  if(t>=cue){asked=true;pick=0}
+  if(two){seen=t>=second;number=null;counting=false;report=false}
+  v.currentTime=t;update();
+};
+v.onplay=follow;v.onpause=update;v.ontimeupdate=clock;v.onseeked=clock;
+v.onended=()=>{v.currentTime=0;el('verb').textContent='Otra partida';show('start')};
+v.onerror=()=>{el('error').hidden=false};
+function layout(){
+  const large=document.fullscreenElement===game;
+  const w=Math.min(innerWidth,Math.max(80,innerHeight-(words.hidden?54:92))*9/16);
+  game.querySelector('.stage').style.width=large?w+'px':'';
+  el('bar').style.width=large?Math.min(innerWidth,Math.max(326,w))+'px':'';
+  el('bar').style.maxWidth=large?'none':'';
+}
+el('cc').onclick=()=>{
+  words.hidden=!words.hidden;
+  game.classList.toggle('subs',!words.hidden);
+  el('cc').setAttribute('aria-pressed',String(!words.hidden));
+  layout();update();
+};
+if(document.fullscreenEnabled&&game.requestFullscreen){
+  el('full').hidden=false;
+  el('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await game.requestFullscreen()}catch(_){el('full').hidden=true}};
+  document.addEventListener('fullscreenchange',()=>{
+    if(document.fullscreenElement===game)game.style.cssText='display:flex;flex-direction:column;align-items:center;justify-content:center;background:#141213;color:white;--ink:white;--soft:#f8f1e3;--background:#141213';
+    else game.style.cssText='';
+    layout();
+    accessible(el('full'),document.fullscreenElement?'Salir de pantalla completa':'Pantalla completa')
+  });
+  window.addEventListener('resize',layout);
+}
+sound();show('start');
+})();
+</script>
+</body>
+</html>
